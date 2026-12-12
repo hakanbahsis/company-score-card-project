@@ -1,10 +1,14 @@
 <?php
 
+use App\Modules\Access\Models\User;
+use App\Modules\Quotes\Actions\CreateDraftQuote;
+use App\Modules\Quotes\Models\Quote;
 use App\Modules\Tenancy\Actions\NextNumber;
 use App\Modules\Tenancy\Models\NumberSequence;
 use App\Modules\Tenancy\Models\Organization;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Tenancy\Transaction;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -99,4 +103,47 @@ it('locks the counter between reading and writing it, so a second request cannot
     } finally {
         NumberSequence::flushEventListeners();
     }
+});
+
+/*
+| Numbers as the quote gets them, through CreateDraftQuote (AC-3).
+*/
+function draftQuoteOn(User $actor, string $date): Quote
+{
+    return app(CreateDraftQuote::class)->handle($actor, [
+        'customerName' => 'Boreas Yapı', 'title' => 'Teklif', 'amount' => '1.000', 'scopeNote' => null, 'quotedOn' => $date,
+    ]);
+}
+
+it('numbers quotes TKF-<year of the quote date>-NNN per organization (AC-3)', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-03-10 12:00', 'Europe/Istanbul'));
+    $a = Organization::factory()->create();
+    $b = Organization::factory()->create();
+    $ownerA = userIn($a);
+    $ownerB = userIn($b);
+
+    app(TenantContext::class)->set($a);
+    $numbers = [
+        draftQuoteOn($ownerA, '2026-03-10')->number,
+        draftQuoteOn($ownerA, '2026-01-02')->number,
+        draftQuoteOn($ownerA, '2025-12-31')->number,
+        draftQuoteOn($ownerA, '2026-03-01')->number,
+    ];
+    app(TenantContext::class)->set($b);
+    $numbers[] = draftQuoteOn($ownerB, '2026-03-10')->number;
+
+    expect($numbers)->toBe(['TKF-2026-001', 'TKF-2026-002', 'TKF-2025-001', 'TKF-2026-003', 'TKF-2026-001']);
+});
+
+it('goes past 999 without a fixed width (AC-3)', function () {
+    $organization = Organization::factory()->create();
+    $owner = userIn($organization);
+    app(TenantContext::class)->set($organization);
+    app(Transaction::class)->run(function (): void {
+        app(NextNumber::class)->take('quote:2026');
+        NumberSequence::query()->where('sequence_key', 'quote:2026')->update(['last_value' => 998]);
+    });
+
+    expect(draftQuoteOn($owner, '2026-01-05')->number)->toBe('TKF-2026-999')
+        ->and(draftQuoteOn($owner, '2026-01-05')->number)->toBe('TKF-2026-1000');
 });

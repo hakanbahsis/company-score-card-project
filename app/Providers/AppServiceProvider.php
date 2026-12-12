@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Modules\Access\Livewire\Login;
 use App\Modules\Access\Livewire\Register;
+use App\Modules\Quotes\Models\Quote;
+use App\Modules\Quotes\Policies\QuotePolicy;
 use App\Modules\Scorecard\Livewire\ScorecardPage;
 use App\Modules\Tenancy\Auth\TenantlessUserProvider;
 use App\Modules\Tenancy\TenantContext;
@@ -11,6 +13,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
@@ -35,5 +38,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('access.register', Register::class);
         Livewire::component('access.login', Login::class);
         Livewire::component('scorecard.page', ScorecardPage::class);
+
+        Gate::policy(Quote::class, QuotePolicy::class);
     }
 }
