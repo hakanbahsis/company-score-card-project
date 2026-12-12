@@ -4,6 +4,7 @@ namespace App\Modules\Tenancy\Actions;
 
 use App\Modules\Tenancy\Models\NumberSequence;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\UniqueConstraintViolationException;
 use LogicException;
 
 /**
@@ -21,14 +22,23 @@ final class NextNumber
             throw new LogicException('NextNumber must run inside the transaction that uses the number.');
         }
 
-        $sequence = $this->locked($key);
-
-        if ($sequence === null) {
-            // The first number for this key: two requests may race to create the row; the unique
-            // index lets one win and the other read it (createOrFirst), then both lock it.
-            NumberSequence::query()->createOrFirst(['sequence_key' => $key], ['last_value' => 0]);
-            $sequence = $this->locked($key) ?? throw new LogicException("Number sequence '$key' vanished.");
+        // Create the counter row first if it is missing, and only then lock it. Locking a row that
+        // does not exist yet takes a gap lock (REPEATABLE READ); two requests both doing that and
+        // then inserting deadlock (review round 1, M-1). The existence check takes no lock. When
+        // two requests both create the row, the unique index lets one win; the loser's insert is
+        // undone by its savepoint, and the locking read below sees the winner's committed row
+        // (a plain read would not: it reads this transaction's snapshot, as createOrFirst does).
+        if (! NumberSequence::query()->where('sequence_key', $key)->exists()) {
+            try {
+                $this->db->connection()->transaction(
+                    fn () => NumberSequence::query()->create(['sequence_key' => $key, 'last_value' => 0]),
+                );
+            } catch (UniqueConstraintViolationException) {
+                // Another request created it first.
+            }
         }
+
+        $sequence = $this->locked($key) ?? throw new LogicException("Number sequence '$key' vanished.");
 
         $sequence->last_value++;
         $sequence->save();

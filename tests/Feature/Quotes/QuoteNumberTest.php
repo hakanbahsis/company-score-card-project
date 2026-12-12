@@ -9,6 +9,7 @@ use App\Modules\Tenancy\Models\Organization;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Tenancy\Transaction;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -62,14 +63,39 @@ it('refuses to hand out a number outside a transaction', function () {
     }
 });
 
-it('locks the counter between reading and writing it, so a second request cannot slip in (R4)', function () {
-    // A second connection commits its own organization and counter row, visible to both.
+/**
+ * A second connection ("another request") and an organization it has committed, visible to both.
+ * Its committed rows are removed after RefreshDatabase has rolled back (which releases any lock);
+ * the cleanup is registered (through $afterRollback, the test's beforeApplicationDestroyed) before the
+ * first insert, so a failed insert leaves nothing behind (review round 1, I-5).
+ *
+ * @return array{0: Connection, 1: int}
+ */
+function committedOrganization(Closure $afterRollback): array
+{
     config(['database.connections.locker' => config('database.connections.mysql')]);
     $locker = DB::connection('locker');
+    $organizationId = null;
+
+    $afterRollback(function () use ($locker, &$organizationId): void {
+        if ($organizationId !== null) {
+            $locker->table('number_sequences')->where('organization_id', $organizationId)->delete();
+            $locker->table('organizations')->where('id', $organizationId)->delete();
+        }
+        DB::purge('locker');
+    });
+
     $organizationId = (int) $locker->table('organizations')->insertGetId([
         'name' => 'Kilit A.Ş.', 'currency' => 'TRY', 'fiscal_year_start_month' => 1,
         'created_at' => now(), 'updated_at' => now(),
     ]);
+
+    return [$locker, $organizationId];
+}
+
+it('locks the counter between reading and writing it, so a second request cannot slip in (R4)', function () {
+    // A second connection commits its own organization and counter row, visible to both.
+    [$locker, $organizationId] = committedOrganization(fn (Closure $cleanup) => $this->beforeApplicationDestroyed($cleanup));
     $locker->table('number_sequences')->insert([
         'organization_id' => $organizationId, 'sequence_key' => 'quote:2026', 'last_value' => 7,
         'created_at' => now(), 'updated_at' => now(),
@@ -86,13 +112,6 @@ it('locks the counter between reading and writing it, so a second request cannot
         } catch (QueryException|DeadlockException $e) {
             $secondRequest = str_contains($e->getMessage(), 'Lock wait timeout') ? 'waited' : $e->getMessage();
         }
-    });
-
-    // The committed rows are removed after RefreshDatabase has rolled back, which releases the lock.
-    $this->beforeApplicationDestroyed(function () use ($locker, $organizationId): void {
-        $locker->table('number_sequences')->where('organization_id', $organizationId)->delete();
-        $locker->table('organizations')->where('id', $organizationId)->delete();
-        DB::purge('locker');
     });
 
     try {
@@ -146,4 +165,34 @@ it('goes past 999 without a fixed width (AC-3)', function () {
 
     expect(draftQuoteOn($owner, '2026-01-05')->number)->toBe('TKF-2026-999')
         ->and(draftQuoteOn($owner, '2026-01-05')->number)->toBe('TKF-2026-1000');
+});
+
+it('lets two requests race for the first number of a key: one creates the counter, the other uses it (M-1, plan R4c)', function () {
+    [$locker, $organizationId] = committedOrganization(fn (Closure $cleanup) => $this->beforeApplicationDestroyed($cleanup));
+    $locker->statement('SET SESSION innodb_lock_wait_timeout = 1');
+
+    // Just before this request inserts the counter row, another request inserts and commits it.
+    // It must not be made to wait on a lock this request holds on a row that does not exist yet
+    // (a gap lock under REPEATABLE READ, which ends in a deadlock when both insert).
+    $otherRequest = null;
+    NumberSequence::creating(function () use ($locker, $organizationId, &$otherRequest): void {
+        try {
+            $locker->table('number_sequences')->insert([
+                'organization_id' => $organizationId, 'sequence_key' => 'quote:2026', 'last_value' => 1,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $otherRequest = 'created';
+        } catch (QueryException|DeadlockException $e) {
+            $otherRequest = str_contains($e->getMessage(), 'Lock wait timeout') ? 'waited on a lock' : $e->getMessage();
+        }
+    });
+
+    try {
+        app(TenantContext::class)->set($organizationId);
+
+        expect(takeNumber('quote:2026'))->toBe(2)
+            ->and($otherRequest)->toBe('created');
+    } finally {
+        NumberSequence::flushEventListeners();
+    }
 });
