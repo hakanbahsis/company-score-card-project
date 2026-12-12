@@ -8,11 +8,11 @@
 */
 const SCOPE_BYPASS = [
     'scope removal' => '/withoutGlobalScopes?\s*\(|newQueryWithoutScopes?\s*\(/',
-    'unscoped model query' => '/newModelQuery\s*\(/',
+    'unscoped model query' => '/newModelQuery\s*\(|fromQuery\s*\(|newBaseQueryBuilder\s*\(/',
     'query builder underneath' => '/->toBase\s*\(|->getQuery\s*\(/',
     'connection access' => '/getConnection\s*\(|resolveConnection\s*\(/',
     'DB alias' => '/(?<!\w)DB::/',
-    'connection by name' => '/(?:resolve|make|app)\(\s*[\'"]db(?:\.\w+)?[\'"]|(?:\$app|app\(\s*\))\[\s*[\'"]db(?:\.\w+)?[\'"]/',
+    'connection by name' => '/(?:resolve|make|app)\(\s*[\'"]db(?:\.\w+)?[\'"]|(?:\$app|app\(\s*\))\[\s*[\'"]db(?:\.\w+)?[\'"]|(?:->get|->offsetGet)\(\s*[\'"]db(?:\.\w+)?[\'"]/',
 ];
 
 const SCANNED_DIRECTORIES = ['app', 'routes', 'resources/views'];
