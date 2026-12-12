@@ -25,4 +25,13 @@ final class Transaction
         // Laravel passes the connection to the callback; wrapping it passes nothing (review round 2, L-1).
         return $this->db->connection()->transaction(fn () => $callback());
     }
+
+    /**
+     * Whether the caller already runs inside a transaction — for work that must never be written on
+     * its own (plan 0003 A-1). It hands out no connection.
+     */
+    public function isOpen(): bool
+    {
+        return $this->db->connection()->transactionLevel() > 0;
+    }
 }

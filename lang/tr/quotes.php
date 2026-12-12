@@ -22,6 +22,7 @@ return [
         'quoted_on' => 'Tarih',
     ],
     'fields' => [
+        'current_amount' => 'Geçerli tutar',
         'scope_note' => 'Kapsam notu',
         'quoted_on' => 'Teklif tarihi',
     ],
@@ -40,4 +41,18 @@ return [
         'previous' => 'Önceki',
         'next' => 'Sonraki',
     ],
+    'revision' => [
+        'title' => ':number — yeni sürüm',
+        'new' => 'Yeni sürüm',
+        'save' => 'Sürümü kaydet',
+        'added' => ':revision sürümü eklendi.',
+        'current' => 'Geçerli',
+        'date' => 'Sürüm tarihi',
+        'list' => 'Sürümler',
+        'number' => 'Sürüm',
+        'back' => 'Teklif Hattı',
+        'same' => 'Bu sürüm bir öncekiyle aynı; tutarı ya da kapsam notunu değiştirin.',
+        'before_previous' => 'Sürüm tarihi bir önceki sürümün tarihinden (:date) önce olamaz.',
+    ],
+    'changed' => 'Teklif bu arada güncellendi, sayfayı yenileyin.',
 ];

@@ -5,6 +5,7 @@ namespace App\Modules\Quotes\Models;
 use App\Modules\Money\Money;
 use App\Modules\Quotes\Exceptions\RevisionIsImmutable;
 use App\Modules\Tenancy\Concerns\BelongsToOrganization;
+use Carbon\CarbonImmutable;
 use Database\Factories\QuoteRevisionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $revision
  * @property int $amount kuruş
  * @property string|null $scope_note
+ * @property CarbonImmutable $revised_on
  */
 class QuoteRevision extends Model
 {
@@ -31,7 +33,7 @@ class QuoteRevision extends Model
 
     protected function casts(): array
     {
-        return ['revision' => 'integer', 'amount' => 'integer'];
+        return ['revision' => 'integer', 'amount' => 'integer', 'revised_on' => 'immutable_date'];
     }
 
     protected static function booted(): void

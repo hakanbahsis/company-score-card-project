@@ -32,6 +32,9 @@ class Quote extends Model
     /** @use HasFactory<QuoteFactory> */
     use HasFactory;
 
+    /** History event of a new revision, R0 included (spec 0003 R-6); data: revision, amount (kuruş). */
+    public const EVENT_REVISION_ADDED = 'quote.revision_added';
+
     /** @var list<string> number, status, customer and dates are set by the Action (Known traps). */
     protected $fillable = ['title'];
 

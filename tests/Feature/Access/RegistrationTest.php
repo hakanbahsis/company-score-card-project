@@ -78,15 +78,15 @@ it('rejects invalid input field by field and creates nothing (AC-2)', function (
     $this->assertDatabaseCount('users', 0);
     $this->assertGuest();
 })->with([
-    'empty organization name' => [['organizationName' => ''], 'organizationName', 'kurum adı alanı zorunludur.'],
-    'empty name' => [['name' => ''], 'name', 'ad soyad alanı zorunludur.'],
-    'empty email' => [['email' => ''], 'email', 'e-posta alanı zorunludur.'],
-    'empty password' => [['password' => '', 'password_confirmation' => ''], 'password', 'parola alanı zorunludur.'],
-    'invalid email' => [['email' => 'selim-at-boreas'], 'email', 'e-posta geçerli bir e-posta adresi olmalıdır.'],
-    '11-character password' => [['password' => '12345678901', 'password_confirmation' => '12345678901'], 'password', 'parola en az 12 karakter olmalıdır.'],
-    'mismatched confirmation' => [['password_confirmation' => 'baska-bir-parola'], 'password', 'parola alanı tekrarıyla eşleşmiyor.'],
-    '121-character organization name' => [['organizationName' => str_repeat('a', 121)], 'organizationName', 'kurum adı en fazla 120 karakter olabilir.'],
-    '121-character name' => [['name' => str_repeat('a', 121)], 'name', 'ad soyad en fazla 120 karakter olabilir.'],
+    'empty organization name' => [['organizationName' => ''], 'organizationName', 'Kurum adı alanı zorunludur.'],
+    'empty name' => [['name' => ''], 'name', 'Ad soyad alanı zorunludur.'],
+    'empty email' => [['email' => ''], 'email', 'E-posta alanı zorunludur.'],
+    'empty password' => [['password' => '', 'password_confirmation' => ''], 'password', 'Parola alanı zorunludur.'],
+    'invalid email' => [['email' => 'selim-at-boreas'], 'email', 'E-posta geçerli bir e-posta adresi olmalıdır.'],
+    '11-character password' => [['password' => '12345678901', 'password_confirmation' => '12345678901'], 'password', 'Parola en az 12 karakter olmalıdır.'],
+    'mismatched confirmation' => [['password_confirmation' => 'baska-bir-parola'], 'password', 'Parola alanı tekrarıyla eşleşmiyor.'],
+    '121-character organization name' => [['organizationName' => str_repeat('a', 121)], 'organizationName', 'Kurum adı en fazla 120 karakter olabilir.'],
+    '121-character name' => [['name' => str_repeat('a', 121)], 'name', 'Ad soyad en fazla 120 karakter olabilir.'],
 ]);
 
 it('accepts a 12-character password, 120-character names and a 254-character email (AC-2 boundaries)', function () {

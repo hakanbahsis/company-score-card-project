@@ -32,7 +32,7 @@
                 <tbody>
                     @foreach ($quotes as $quote)
                         <tr class="border-b border-slate-100" data-testid="quote-row">
-                            <td class="px-4 py-3 font-medium">{{ $quote->number }}</td>
+                            <td class="px-4 py-3 font-medium"><a href="{{ route('quotes.show', ['number' => $quote->number]) }}" wire:navigate class="text-blue-800 underline">{{ $quote->number }}</a></td>
                             <td class="px-4 py-3">{{ $quote->customer->name }}</td>
                             <td class="px-4 py-3">{{ $quote->title }}</td>
                             <td class="px-4 py-3">{{ $quote->status->label() }}</td>

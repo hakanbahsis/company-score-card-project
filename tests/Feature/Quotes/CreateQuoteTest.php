@@ -2,6 +2,7 @@
 
 use App\Modules\Access\Enums\Role;
 use App\Modules\Access\Models\User;
+use App\Modules\Audit\Models\EventLog;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Quotes\Actions\CreateDraftQuote;
 use App\Modules\Quotes\Enums\QuoteStatus;
@@ -58,8 +59,25 @@ it('opens a draft quote with its R0 revision for an Owner and a Sales user', fun
         ->and($quote->revisions()->count())->toBe(1)
         ->and($quote->latestRevision?->revision)->toBe(0)
         ->and($quote->latestRevision?->amount)->toBe(110_000_050)
-        ->and($quote->latestRevision?->scope_note)->toBe('Zemin ve aydınlatma');
+        ->and($quote->latestRevision?->scope_note)->toBe('Zemin ve aydınlatma')
+        ->and($quote->latestRevision?->revised_on->toDateString())->toBe('2026-06-15');
+
+    // Spec 0003 R-6 / AC-4: R0 of a new quote is recorded in its history, by its actor.
+    $entry = EventLog::query()->sole();
+    expect($entry->subject_id)->toBe($quote->id)
+        ->and($entry->event)->toBe(Quote::EVENT_REVISION_ADDED)
+        ->and($entry->data)->toEqual(['revision' => 0, 'amount' => 110_000_050])
+        ->and($entry->actor_id)->toBe($actor->id)
+        ->and($entry->actor_role)->toBe($role);
 })->with([Role::Owner, Role::Sales]);
+
+it('dates R0 like the quote, also for a quote dated in the past (spec 0003 R-4)', function () {
+    $actor = quoteActor();
+
+    $quote = app(CreateDraftQuote::class)->handle($actor, quoteInput(['quotedOn' => '2025-11-03']));
+
+    expect($quote->revisions()->sole()->revised_on->toDateString())->toBe('2025-11-03');
+});
 
 it('links the quote to the existing customer whatever the letter case and spaces (AC-2)', function () {
     $actor = quoteActor();
@@ -110,7 +128,23 @@ it('creates neither the quote nor a new customer when the quote cannot be create
 
     expect(Customer::query()->count())->toBe(0)
         ->and(Quote::query()->count())->toBe(0)
-        ->and(QuoteRevision::query()->count())->toBe(0);
+        ->and(QuoteRevision::query()->count())->toBe(0)
+        ->and(EventLog::query()->count())->toBe(0);
+});
+
+it('writes no quote when its history entry cannot be written (spec 0003 AC-4)', function () {
+    $actor = quoteActor();
+    EventLog::creating(fn () => throw new RuntimeException('geçmiş yazılamadı'));
+
+    try {
+        expect(fn () => app(CreateDraftQuote::class)->handle($actor, quoteInput()))->toThrow(RuntimeException::class);
+    } finally {
+        EventLog::flushEventListeners();
+    }
+
+    expect(Quote::query()->count())->toBe(0)
+        ->and(QuoteRevision::query()->count())->toBe(0)
+        ->and(Customer::query()->count())->toBe(0);
 });
 
 it('rejects invalid input field by field and creates nothing (AC-4)', function (array $overrides, string $field) {
@@ -202,7 +236,7 @@ it('keeps what was typed and shows the error under the field (AC-4)', function (
         ->assertSet('scopeNote', 'Zemin ve aydınlatma');
 
     expect(Quote::query()->count())->toBe(0);
-    $form->assertSee('başlık alanı zorunludur.');
+    $form->assertSee('Başlık alanı zorunludur.');
 });
 
 it('shows the amount rule that was broken (AC-5)', function (string $typed, string $message) {

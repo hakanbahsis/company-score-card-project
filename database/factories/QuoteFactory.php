@@ -7,6 +7,7 @@ use App\Modules\Quotes\Enums\QuoteStatus;
 use App\Modules\Quotes\Models\Quote;
 use App\Modules\Quotes\Models\QuoteRevision;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * A draft quote, numbered in creation order; withAmount() adds its R0 revision. Needs an organization context.
@@ -40,10 +41,16 @@ class QuoteFactory extends Factory
     }
 
     /**
-     * With its R0 revision of this amount, in kuruş.
+     * With its R0 revision of this amount, in kuruş, dated like the quote.
      */
     public function withAmount(int $kurus): static
     {
-        return $this->has(QuoteRevision::factory()->state(['amount' => $kurus]), 'revisions');
+        return $this->has(
+            QuoteRevision::factory()->state(fn (array $attributes, ?Model $quote) => [
+                'amount' => $kurus,
+                'revised_on' => $quote instanceof Quote ? $quote->quoted_on->toDateString() : '2026-06-15',
+            ]),
+            'revisions',
+        );
     }
 }
