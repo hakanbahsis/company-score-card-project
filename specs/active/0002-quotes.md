@@ -1,6 +1,6 @@
 # Spec 0002 — Taslak teklif oluşturma ve Teklif Hattı listesi, Money temeli, B-12
 
-- Status: Approved
+- Status: In progress
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
