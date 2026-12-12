@@ -28,12 +28,14 @@ class Customer extends Model
     protected $fillable = ['name'];
 
     /**
-     * The key two names match on: spaces around dropped, letter case folded by Turkish rules
-     * (I → ı, İ → i), so "BOREAS YAPI" and "boreas yapı" are the same customer (plan 0002, R2).
+     * The key two names match on: spaces around dropped, letter case folded, and the dotted and
+     * dotless i treated as one letter (I, İ, ı, i → i). So "BOREAS YAPI", "boreas yapı" and
+     * "Boreas Yapi" are one customer, and so are "MICROSOFT" and "Microsoft" (plan 0002 R2;
+     * review round 1, M-2).
      */
     public static function keyFor(string $name): string
     {
-        return mb_strtolower(str_replace(['I', 'İ'], ['ı', 'i'], trim($name)), 'UTF-8');
+        return str_replace('ı', 'i', mb_strtolower(str_replace(['I', 'İ'], 'i', trim($name)), 'UTF-8'));
     }
 
     protected static function booted(): void

@@ -7,8 +7,9 @@ use App\Modules\Tenancy\Models\Organization;
 use App\Modules\Tenancy\TenantContext;
 
 /*
-| Spec 0002 R-2 / AC-2 (G1, G6) and plan R2: one customer per name in an organization, matched by
-| Turkish letter case and without the spaces around it.
+| Spec 0002 R-2 / AC-2 (G1, G6), plan R2 and review round 1 M-2: one customer per name in an
+| organization, matched without letter case, with the dotted and dotless i as one letter, and without
+| the spaces around it.
 */
 beforeEach(function () {
     app(TenantContext::class)->set(Organization::factory()->create());
@@ -27,13 +28,29 @@ it('finds the existing customer whatever the letter case or spaces around', func
     'lower case and spaces' => [' boreas yapı '],
     'upper case, Turkish dotless I' => ['BOREAS YAPI'],
     'mixed' => ['bOREAS yAPı'],
+    'dotted i instead of dotless' => ['Boreas Yapi'],
+    'upper case with dotted İ' => ['BOREAS YAPİ'],
 ]);
 
-it('folds the Turkish dotted capital İ to i', function () {
-    $existing = app(FindOrCreateCustomer::class)->handle('İzmir Lojistik');
+it('treats the dotted and dotless i as one letter, so Latin names in capitals match too (M-2)', function (string $first, string $second) {
+    $existing = app(FindOrCreateCustomer::class)->handle($first);
 
-    expect(app(FindOrCreateCustomer::class)->handle('izmir lojistik')->id)->toBe($existing->id)
-        ->and(app(FindOrCreateCustomer::class)->handle('IZMIR LOJISTIK')->id)->not->toBe($existing->id);
+    expect(app(FindOrCreateCustomer::class)->handle($second)->id)->toBe($existing->id)
+        ->and(Customer::query()->count())->toBe(1);
+})->with([
+    ['İzmir Lojistik', 'izmir lojistik'],
+    ['İzmir Lojistik', 'IZMIR LOJISTIK'],
+    ['Microsoft', 'MICROSOFT'],
+    ['IBM', 'ibm'],
+    ['Işık Tekstil', 'ışık tekstil'],
+    ['Işık Tekstil', 'IŞIK TEKSTIL'],
+]);
+
+it('still tells different names apart', function () {
+    app(FindOrCreateCustomer::class)->handle('Boreas Yapı');
+
+    expect(app(FindOrCreateCustomer::class)->handle('Boreas Yapım')->name)->toBe('Boreas Yapım')
+        ->and(Customer::query()->count())->toBe(2);
 });
 
 it('creates a new customer for a new name, stored without the spaces around', function () {
@@ -42,7 +59,8 @@ it('creates a new customer for a new name, stored without the spaces around', fu
     expect($customer->name)->toBe('Kuzey Enerji')
         ->and(Customer::query()->count())->toBe(1)
         ->and(app(FindOrCreateCustomer::class)->exists('KUZEY ENERJİ'))->toBeTrue()
-        ->and(app(FindOrCreateCustomer::class)->exists('KUZEY ENERJI'))->toBeFalse()
+        ->and(app(FindOrCreateCustomer::class)->exists('KUZEY ENERJI'))->toBeTrue()
+        ->and(app(FindOrCreateCustomer::class)->exists('Kuzey Enerjisi'))->toBeFalse()
         ->and(app(FindOrCreateCustomer::class)->exists('kuzey enerji'))->toBeTrue();
 });
 
