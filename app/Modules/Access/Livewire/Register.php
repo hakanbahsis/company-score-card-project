@@ -4,6 +4,7 @@ namespace App\Modules\Access\Livewire;
 
 use App\Modules\Access\Actions\RegisterOwner;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -51,7 +52,15 @@ class Register extends Component
             throw $e;
         }
 
-        $user = $registerOwner->handle($this->organizationName, $this->name, $this->email, $this->password);
+        try {
+            $user = $registerOwner->handle($this->organizationName, $this->name, $this->email, $this->password);
+        } catch (UniqueConstraintViolationException) {
+            // Another registration took this email between validation and insert (review round 1, L-1).
+            $this->reset('password', 'password_confirmation');
+            $this->addError('email', __('validation.unique', ['attribute' => __('validation.attributes.email')]));
+
+            return;
+        }
 
         Auth::guard('web')->login($user);
         session()->regenerate();

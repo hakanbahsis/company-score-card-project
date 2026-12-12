@@ -7,6 +7,8 @@ use App\Modules\Access\Models\User;
 use App\Modules\Tenancy\Models\Organization;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -109,4 +111,25 @@ it('creates no organization when the user cannot be created (R-1, one unit)', fu
         ->toThrow(QueryException::class);
 
     $this->assertDatabaseCount('organizations', 1);
+});
+
+it('shows the field error, not a server error, when the same email is registered concurrently (L-1)', function () {
+    $other = Organization::factory()->create();
+
+    // Simulates the race: after validation passed, another request inserts the same email first.
+    Event::listen('eloquent.creating: '.User::class, function () use ($other): void {
+        DB::table('users')->insert([
+            'organization_id' => $other->id, 'name' => 'Yarışan', 'email' => 'selim@boreas.test',
+            'password' => 'x', 'role' => 'owner', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    });
+
+    submitRegistration(validRegistration())
+        ->assertHasErrors(['email'])
+        ->assertSee('Bu e-posta zaten kayıtlı.')
+        ->assertSet('password', '')
+        ->assertNoRedirect();
+
+    $this->assertDatabaseCount('organizations', 1);
+    $this->assertGuest();
 });
