@@ -23,6 +23,14 @@ function validRegistration(array $overrides = []): array
     ], $overrides);
 }
 
+/** A syntactically valid address (64-character local part, 60-character labels) of exactly $length characters (>= 254). */
+function emailOfLength(int $length): string
+{
+    $domain = str_repeat('b', 60).'.'.str_repeat('c', 60).'.'.str_repeat('d', 60).'.'.str_repeat('e', $length - 253).'.test';
+
+    return str_repeat('a', 64).'@'.$domain;
+}
+
 function submitRegistration(array $fields): Testable
 {
     $component = Livewire::test(Register::class);
@@ -54,9 +62,14 @@ it('creates the organization with defaults and its Owner, signed in on the score
 });
 
 it('rejects invalid input field by field and creates nothing (AC-2)', function (array $overrides, string $field, string $message) {
-    submitRegistration(validRegistration($overrides))
+    $fields = validRegistration($overrides);
+
+    submitRegistration($fields)
         ->assertHasErrors([$field])
         ->assertSee($message)
+        ->assertSet('organizationName', $fields['organizationName'])
+        ->assertSet('name', $fields['name'])
+        ->assertSet('email', $fields['email'])
         ->assertSet('password', '')
         ->assertSet('password_confirmation', '')
         ->assertNoRedirect();
@@ -76,15 +89,27 @@ it('rejects invalid input field by field and creates nothing (AC-2)', function (
     '121-character name' => [['name' => str_repeat('a', 121)], 'name', 'ad soyad en fazla 120 karakter olabilir.'],
 ]);
 
-it('accepts a 12-character password and 120-character names (AC-2 boundaries)', function () {
+it('accepts a 12-character password, 120-character names and a 254-character email (AC-2 boundaries)', function () {
+    expect(strlen(emailOfLength(254)))->toBe(254)
+        ->and(strlen(emailOfLength(255)))->toBe(255);
+
     submitRegistration(validRegistration([
         'organizationName' => str_repeat('k', 120),
         'name' => str_repeat('a', 120),
+        'email' => emailOfLength(254),
         'password' => '123456789012',
         'password_confirmation' => '123456789012',
     ]))->assertHasNoErrors()->assertRedirect(route('scorecard'));
 
     $this->assertDatabaseCount('users', 1);
+});
+
+it('rejects a 255-character email by its length limit and creates nothing (R-2 boundary)', function () {
+    submitRegistration(validRegistration(['email' => emailOfLength(255)]))
+        ->assertHasErrors(['email' => 'max'])
+        ->assertNoRedirect();
+
+    $this->assertDatabaseCount('users', 0);
 });
 
 it('rejects an email that is already registered, whatever its letter case (AC-3)', function () {
