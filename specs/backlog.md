@@ -37,3 +37,7 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: dağıtım spec'inde `trustProxies(at: …)` — Deferred by: hakanbahsis, 2026-12-12, dağıtım topolojisine bağlı
 - **B-11** — Karne 390 px genişlikte taşıyor (yan menü sabit genişlik) — Source: spec 0001, VERIFY round 1 (resources/views/components/layouts/app.blade.php; S-5b) — Severity: Info
   — Recommendation: Karne hesaplarını getiren spec'te telefon düzeni (brief §7: karne telefonda okunur) ve telefon genişliğinde ekran görüntüsü — Deferred by: hakanbahsis, 2026-12-12, spec 0001'de telefon düzeni kapsam dışı
+- **B-13** — Tutarın sonundaki `₺` (`100 ₺`) kabul edilsin mi — R-4 metni iki türlü okunabiliyor — Source: spec 0002, review round 1, I-3 (app/Modules/Money/Money.php:39) — Severity: Info
+  — Recommendation: Money girişini genişleten bir spec'te netleştir — Deferred by: hakanbahsis, 2026-12-12, bugünkü davranış AC-5 örnekleriyle uyumlu, kullanıcı açık bir alan hatası görür
+- **B-14** — Revizyon değişmezliği yalnız model olaylarında (`query()->update` atlatır); `quotes.customer_id` / `quote_revisions.quote_id` FK'leri `organization_id` içermiyor — Source: spec 0002, review round 1, I-4 (app/Modules/Quotes/Models/QuoteRevision.php; create_quotes_tables migration) — Severity: Info
+  — Recommendation: Audit/EventLog spec'inde composite FK veya DB trigger değerlendir — Deferred by: hakanbahsis, 2026-12-12, bugün bir yol yok; conventions model seviyesini istiyor
