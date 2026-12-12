@@ -1,6 +1,6 @@
 # Spec 0003 — Teklif detayı, yeni sürüm ve geçmiş (EventLog)
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0003-plan.md`
 - Self-critique: done
