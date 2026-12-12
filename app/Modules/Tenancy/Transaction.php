@@ -22,6 +22,7 @@ final class Transaction
      */
     public function run(Closure $callback): mixed
     {
-        return $this->db->connection()->transaction($callback);
+        // Laravel passes the connection to the callback; wrapping it passes nothing (review round 2, L-1).
+        return $this->db->connection()->transaction(fn () => $callback());
     }
 }
