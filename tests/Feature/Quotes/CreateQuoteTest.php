@@ -81,6 +81,22 @@ it('accepts a 160-character customer name and rejects 161 (AC-2)', function () {
     expect(Customer::query()->count())->toBe(1);
 });
 
+it('checks lengths without the spaces around: 160-character name and 120-character title with spaces are accepted (L-4)', function () {
+    $actor = quoteActor();
+
+    $quote = app(CreateDraftQuote::class)->handle($actor, quoteInput([
+        'customerName' => '  '.str_repeat('ş', 160).' ',
+        'title' => ' '.str_repeat('b', 120).'  ',
+    ]));
+
+    expect(Customer::query()->sole()->name)->toBe(str_repeat('ş', 160))
+        ->and($quote->title)->toBe(str_repeat('b', 120));
+
+    fillQuoteForm(Livewire::actingAs($actor)->test(CreateQuote::class), ['customerName' => ' '.str_repeat('ş', 160), 'title' => str_repeat('c', 120).' '])
+        ->call('save')
+        ->assertHasNoErrors();
+});
+
 it('creates neither the quote nor a new customer when the quote cannot be created (AC-2, R-1)', function () {
     $actor = quoteActor();
     Quote::creating(fn () => throw new RuntimeException('teklif yazılamadı'));

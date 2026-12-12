@@ -73,7 +73,7 @@ final class CreateDraftQuote
         }
 
         /** @var array{customerName: string, title: string, amount: string, scopeNote: string|null, quotedOn: string} $valid */
-        $valid = Validator::make($input, self::rules())->validate();
+        $valid = Validator::make(self::normalized($input), self::rules())->validate();
         $amount = Money::parse($valid['amount']);
         $quotedOn = CarbonImmutable::createFromFormat('Y-m-d', $valid['quotedOn'], self::TIMEZONE);
 
@@ -103,6 +103,24 @@ final class CreateDraftQuote
 
             return $quote;
         });
+    }
+
+    /**
+     * Spaces around the names are ignored (R-2, R-3), so lengths are checked without them
+     * (review round 1, L-4).
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    public static function normalized(array $input): array
+    {
+        foreach (['customerName', 'title', 'scopeNote'] as $field) {
+            if (is_string($input[$field] ?? null)) {
+                $input[$field] = trim($input[$field]);
+            }
+        }
+
+        return $input;
     }
 
     /**

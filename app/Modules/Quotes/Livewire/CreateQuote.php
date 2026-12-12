@@ -59,6 +59,7 @@ class CreateQuote extends Component
 
     public function save(CreateDraftQuote $createDraftQuote): void
     {
+        $this->fill(CreateDraftQuote::normalized($this->only(['customerName', 'title', 'scopeNote'])));
         $this->validate(CreateDraftQuote::rules());
 
         /** @var User $user */
