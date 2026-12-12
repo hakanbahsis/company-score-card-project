@@ -63,36 +63,6 @@ it('refuses to hand out a number outside a transaction', function () {
     }
 });
 
-/**
- * A second connection ("another request") and an organization it has committed, visible to both.
- * Its committed rows are removed after RefreshDatabase has rolled back (which releases any lock);
- * the cleanup is registered (through $afterRollback, the test's beforeApplicationDestroyed) before the
- * first insert, so a failed insert leaves nothing behind (review round 1, I-5).
- *
- * @return array{0: Connection, 1: int}
- */
-function committedOrganization(Closure $afterRollback): array
-{
-    config(['database.connections.locker' => config('database.connections.mysql')]);
-    $locker = DB::connection('locker');
-    $organizationId = null;
-
-    $afterRollback(function () use ($locker, &$organizationId): void {
-        if ($organizationId !== null) {
-            $locker->table('number_sequences')->where('organization_id', $organizationId)->delete();
-            $locker->table('organizations')->where('id', $organizationId)->delete();
-        }
-        DB::purge('locker');
-    });
-
-    $organizationId = (int) $locker->table('organizations')->insertGetId([
-        'name' => 'Kilit A.Ş.', 'currency' => 'TRY', 'fiscal_year_start_month' => 1,
-        'created_at' => now(), 'updated_at' => now(),
-    ]);
-
-    return [$locker, $organizationId];
-}
-
 it('locks the counter between reading and writing it, so a second request cannot slip in (R4)', function () {
     // A second connection commits its own organization and counter row, visible to both.
     [$locker, $organizationId] = committedOrganization(fn (Closure $cleanup) => $this->beforeApplicationDestroyed($cleanup));

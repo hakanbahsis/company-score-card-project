@@ -40,4 +40,9 @@ return [
         'previous' => 'Önceki',
         'next' => 'Sonraki',
     ],
+    'revision' => [
+        'same' => 'Bu sürüm bir öncekiyle aynı; tutarı ya da kapsam notunu değiştirin.',
+        'before_previous' => 'Sürüm tarihi bir önceki sürümün tarihinden (:date) önce olamaz.',
+    ],
+    'changed' => 'Teklif bu arada güncellendi, sayfayı yenileyin.',
 ];
