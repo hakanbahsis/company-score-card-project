@@ -3,13 +3,14 @@
 namespace App\Modules\Quotes\Actions;
 
 use App\Modules\Access\Models\User;
+use App\Modules\Audit\Actions\RecordEvent;
 use App\Modules\Customers\Actions\FindOrCreateCustomer;
 use App\Modules\Customers\Models\Customer;
-use App\Modules\Money\Exceptions\InvalidAmount;
 use App\Modules\Money\Money;
 use App\Modules\Quotes\Enums\QuoteStatus;
 use App\Modules\Quotes\Models\Quote;
 use App\Modules\Quotes\Models\QuoteRevision;
+use App\Modules\Quotes\Rules\Amount;
 use App\Modules\Tenancy\Actions\NextNumber;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Tenancy\Transaction;
@@ -21,7 +22,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Opens a draft quote with its first revision R0 (spec 0002 R-1…R-5). The rules are checked here
+ * Opens a draft quote with its first revision R0 (spec 0002 R-1…R-5), recorded in the history
+ * (spec 0003 R-6). The rules are checked here
  * as well as in the form (docs/security.md): this is the one way to create a quote.
  */
 final class CreateDraftQuote
@@ -36,6 +38,7 @@ final class CreateDraftQuote
         private readonly Transaction $transaction,
         private readonly FindOrCreateCustomer $customers,
         private readonly NextNumber $numbers,
+        private readonly RecordEvent $events,
     ) {}
 
     /** The organization's local "today" (plan 0002, R6). */
@@ -52,7 +55,7 @@ final class CreateDraftQuote
         return [
             'customerName' => ['required', 'string', 'max:'.Customer::NAME_MAX],
             'title' => ['required', 'string', 'max:120'],
-            'amount' => ['required', 'string', self::amountRule()],
+            'amount' => ['required', 'string', Amount::rule()],
             'scopeNote' => ['nullable', 'string', 'max:2000'],
             'quotedOn' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.self::EARLIEST_DATE, 'before_or_equal:'.self::today()->toDateString()],
         ];
@@ -83,7 +86,7 @@ final class CreateDraftQuote
 
         $note = trim((string) $valid['scopeNote']);
 
-        return $this->transaction->run(function () use ($valid, $amount, $quotedOn, $note): Quote {
+        return $this->transaction->run(function () use ($actor, $valid, $amount, $quotedOn, $note): Quote {
             $customer = $this->customers->handle($valid['customerName']);
             $year = (int) $quotedOn->format('Y');
             $sequence = $this->numbers->take('quote:'.$year);
@@ -99,7 +102,14 @@ final class CreateDraftQuote
             ])->save();
 
             $revision = new QuoteRevision(['scope_note' => $note === '' ? null : $note]);
-            $revision->forceFill(['quote_id' => $quote->id, 'revision' => 0, 'amount' => $amount->kurus()])->save();
+            $revision->forceFill([
+                'quote_id' => $quote->id,
+                'revision' => 0,
+                'amount' => $amount->kurus(),
+                'revised_on' => $quotedOn->toDateString(),
+            ])->save();
+
+            $this->events->handle($actor, $quote, Quote::EVENT_REVISION_ADDED, ['revision' => 0, 'amount' => $amount->kurus()]);
 
             return $quote;
         });
@@ -121,20 +131,5 @@ final class CreateDraftQuote
         }
 
         return $input;
-    }
-
-    /**
-     * The amount as Money (spec 0002 R-4), in the same validation pass as the other fields so the
-     * form shows every error at once; the message names the rule that was broken.
-     */
-    private static function amountRule(): Closure
-    {
-        return function (string $attribute, mixed $value, Closure $fail): void {
-            try {
-                Money::parse((string) $value);
-            } catch (InvalidAmount $e) {
-                $fail(__('quotes.amount.'.$e->reason));
-            }
-        };
     }
 }

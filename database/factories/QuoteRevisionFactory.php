@@ -21,6 +21,7 @@ class QuoteRevisionFactory extends Factory
             'revision' => 0,
             'amount' => fake()->numberBetween(100_000, 500_000_000),
             'scope_note' => null,
+            'revised_on' => '2026-06-15',
         ];
     }
 }
