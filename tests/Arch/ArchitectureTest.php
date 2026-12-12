@@ -19,6 +19,7 @@ const RAW_DATABASE_ACCESS = [
     'Illuminate\Support\Facades\DB',
     'Illuminate\Database\DatabaseManager',
     'Illuminate\Database\ConnectionInterface',
+    'Illuminate\Database\ConnectionResolverInterface',
     'Illuminate\Database\Connection',
     'Illuminate\Database\Query\Builder',
 ];
