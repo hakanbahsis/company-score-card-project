@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
-- Self-critique: pending (G1–G8 insan onayında)
+- Self-critique: done
 
 ## Intent
 Kurum Sahibi ve satış ekibi verdikleri teklifleri tek yerde görmek istiyor. Bugün teklifler dağınık
@@ -24,30 +24,34 @@ yeni revizyonlar, sonuçlandırma, iş açma, Karne kartlarına veri bağlamak.
   oluşur ya da hiçbiri oluşmaz. Başarıdan sonra kullanıcı Teklif Hattı'na döner ve teklifin numarasını
   içeren bir başarı mesajı görür.
 - **R-2 Müşteri:** Müşteri yalnız unvanla tanımlanır. Formda unvan yazılır:
-  [NEEDS CLARIFICATION: G1 — Unvan kurum içinde tekil mi, eşleşme nasıl? Öneri: tekil (baştaki/sondaki boşluk yok sayılır, büyük/küçük harf duyarsız); yazılan unvan var olan bir müşteriyle eşleşirse teklif o müşteriye bağlanır, eşleşmezse yeni müşteri açılır; yazarken eşleşen unvanlar öneri olarak listelenir.]
-  [NEEDS CLARIFICATION: G2 — Unvanın en fazla uzunluğu? Öneri: 160 karakter.]
+  unvan kurum içinde tekildir (baştaki/sondaki boşluk yok sayılır, büyük/küçük harf farkı aynı unvan
+  sayılır). Yazılan unvan var olan bir müşteriyle eşleşirse teklif o müşteriye bağlanır, eşleşmezse yeni
+  müşteri açılır; böylece çift müşteri kaydı oluşmaz. Unvan en fazla 160 karakterdir.
 - **R-3 Doğrulama:** Müşteri unvanı, başlık, tutar ve teklif tarihi zorunludur. Başlık en fazla 120, kapsam
   notu en fazla 2.000 karakterdir. Teklif tarihi bugünden (İstanbul saati) ileri olamaz.
-  [NEEDS CLARIFICATION: G3 — Teklif tarihinin alt sınırı? Öneri: 2000-01-01'den önce olamaz; geçmiş tarih bunun dışında serbest (ileride Excel'den eski teklif aktarımı gelecek).]
+  Teklif tarihi 2000-01-01'den önce olamaz; bunun dışında geçmiş tarih serbesttir.
   Geçersiz girdide hiçbir teklif, sürüm ya da müşteri oluşmaz; girilen değerler korunur, hata ilgili
   alanın altında Türkçe gösterilir.
 - **R-4 Tutar girişi:** Tutar Türk lirası olarak girilir: bin ayracı nokta, kuruş virgülle ve en fazla iki
   hane (`1.100.000` · `1.100.000,50`). Tutar sıfırdan büyük ve en fazla 10.000.000.000 TL olmalıdır. Biçime
   uymayan girdi alan hatası verir. Saklanan değer girilen tutarın kuruş cinsinden tam karşılığıdır;
   yuvarlama yapılmaz.
-  [NEEDS CLARIFICATION: G7 — Bin ayracı zorunlu mu, ₺ sembolü ve boşluk kabul edilir mi? Öneri: bin ayracı isteğe bağlı (`1100000` kabul), ama varsa doğru gruplanmalı (`1.10.000` reddedilir); baştaki/sondaki boşluk ve `₺` sembolü yok sayılır; ondalık ayracı olarak nokta (`1100000.50`) kabul edilmez.]
+  Bin ayracı isteğe bağlıdır (`1100000` kabul edilir), ama kullanılırsa doğru gruplanmalıdır (`1.10.000`
+  reddedilir). Baştaki/sondaki boşluk ve `₺` sembolü yok sayılır. Ondalık ayracı olarak nokta
+  (`1100000.50`) kabul edilmez.
 - **R-5 Numaralandırma (BR-2):** Teklif numarası `TKF-YYYY-NNN` biçimindedir; YYYY teklif tarihinin
   yılıdır; NNN o kurumun o yıldaki sıra numarasıdır, 001'den başlar, en az üç hanedir (999'dan sonra
   1000). Numara tekrar etmez ve atlanmaz; aynı anda açılan iki teklif farklı, ardışık numaralar alır.
   Kurumların numaraları birbirinden bağımsızdır.
 - **R-6 Teklif Hattı listesi:** Kurumun teklifleri numara, müşteri unvanı, başlık, durum, geçerli tutar ve
-  teklif tarihiyle listelenir; sayfa başına 25 teklif.
-  [NEEDS CLARIFICATION: G4 — Aynı tarihli tekliflerin sırası? Öneri: teklif tarihi yeniden eskiye, aynı tarihte numara büyükten küçüğe.]
+  teklif tarihiyle listelenir; sayfa başına 25 teklif. Sıra: teklif tarihi yeniden eskiye, aynı tarihte
+  numara büyükten küçüğe.
   Tutar tam tutar olarak gösterilir: `₺1.100.000`; kuruş sıfır değilse `₺1.100.000,50`. Ekranda "Tüm
   tutarlar KDV hariç" notu bulunur (BR-16). Hiç teklif yokken boş durum gösterilir.
 - **R-7 Yetki (rol matrisi):** Teklif oluşturmak Sahip ve Satış'a açıktır. Finans ve Görüntüleyici listeyi
-  görür ama oluşturma girişini görmez; oluşturmayı doğrudan denerse reddedilir ve kayıt oluşmaz.
-  [NEEDS CLARIFICATION: G5 — Ret nasıl görünür? Öneri: oluşturma sayfasına doğrudan gidişte Türkçe "Bu işlem için yetkiniz yok" sayfası (403); aksiyonun doğrudan çağrılmasında da aynı ret, kayıt yok.]
+  görür ama oluşturma girişini görmez; oluşturma sayfasına doğrudan gidiş Türkçe "Bu işlem için yetkiniz
+  yok" sayfasıyla (403) reddedilir; oluşturma işleminin doğrudan çağrılması da aynı şekilde reddedilir ve
+  kayıt oluşmaz.
   Yetki arayüzde gizlemeyle değil, işlemin kendisinde kontrol edilir. Girişsiz erişim giriş sayfasına
   yönlendirir.
 - **R-8 Kiracı izolasyonu (BR-1):** Bir kurumun kullanıcısı başka kurumun tekliflerini ve müşterilerini
@@ -65,7 +69,8 @@ yeni revizyonlar, sonuçlandırma, iş açma, Karne kartlarına veri bağlamak.
 ## User experience
 - **Flow:** Karne → menüden Teklif Hattı → (Sahip/Satış) "Yeni teklif" → form → Kaydet → Teklif Hattı'na
   dönüş, başarı mesajı ve yeni teklif listenin başında.
-  [NEEDS CLARIFICATION: G6 — Müşteri alanı nasıl çalışır? Öneri: tek metin alanı; yazdıkça kurumun eşleşen müşteri unvanları öneri listesinde çıkar (klavyeyle seçilebilir); listede olmayan unvan kaydedilince yeni müşteri açılır ve formda "yeni müşteri oluşturulacak" ipucu görünür.]
+  Müşteri alanı tek bir metin alanıdır: yazdıkça kurumun eşleşen müşteri unvanları öneri olarak çıkar ve
+  klavyeyle seçilebilir; listede olmayan bir unvan yazılınca "yeni müşteri oluşturulacak" ipucu görünür.
 - **States:**
   - Teklif Hattı: boş durum (mesaj; Sahip/Satış için "Yeni teklif" düğmesi) · dolu liste · birden çok sayfa
     · başarı mesajı (yeni teklifin numarasıyla) · Finans/Görüntüleyici görünümü ("Yeni teklif" yok) ·
@@ -88,17 +93,18 @@ yeni revizyonlar, sonuçlandırma, iş açma, Karne kartlarına veri bağlamak.
   kartlarına veri bağlamak ve kısaltmalı tutar (`₺1,10M`); kuruş bölme ve dağıtım (BR-8); EventLog'a yazma
   (BR-15 — Audit modülüyle durum makinesi spec'ine; o zamana kadar R0 değişmez kayıt olarak durur);
   teklif PDF'i; Karne'nin telefon düzeni (B-11).
-- [NEEDS CLARIFICATION: G8 — Boyut: iki kullanıcı yeteneği (oluşturma, listeleme) + iki teknik temel, 13 kriter. Bölünsün mü? Öneri: tek spec kalsın — Money ve B-12'nin tek başına kullanıcı değeri yok, liste ile oluşturma birbirini test eder; "Split: proposed (0002 Money+B-12 / 0003 teklif); kept as one" olarak yazılır.]
+- Split: proposed (0002 Money + B-12 / 0003 teklif oluşturma ve liste); kept as one — hakanbahsis,
+  2026-12-12, Money ve B-12'nin tek başına kullanıcı değeri yok; oluşturma ve liste birbirini test eder.
 
 ## Acceptance criteria
 - [ ] AC-1 — Sahip, var olan bir müşteriye başlık, `1.100.000,50` tutar, kapsam notu ve bugünün tarihiyle teklif açar: teklif TASLAK, numarası `TKF-<yıl>-001`, tek sürümü R0 ve R0 tutarı 110.000.050 kuruştur; kullanıcı Teklif Hattı'na döner, başarı mesajı numarayı içerir ve teklif listenin başındadır. Satış rolü de aynı şekilde teklif açabilir.
-- [ ] AC-2 — Müşteri: [NEEDS CLARIFICATION: G1/G2 kararlarına göre — eşleşen unvan (harf büyüklüğü ve boşluk farkıyla) var olan müşteriyi kullanır, yeni unvan yeni müşteri açar; 160/161 karakter sınırı.] Teklif oluşturulamazsa yeni müşteri de oluşmaz.
+- [ ] AC-2 — Müşteri: `Boreas Yapı` varken ` boreas YAPI ` yazılırsa teklif var olan müşteriye bağlanır ve yeni müşteri oluşmaz; yeni bir unvan yeni müşteri açar ve formda "yeni müşteri oluşturulacak" ipucu görünür; 160 karakterlik unvan kabul edilir, 161 reddedilir; teklif oluşturulamazsa yeni müşteri de oluşmaz.
 - [ ] AC-3 — Numaralandırma: aynı kurumda ikinci teklif `-002` alır; geçen yılın tarihli teklif o yılın dizisinden numara alır; ikinci kurumun ilk teklifi kendi `-001`'idir; aynı anda açılan iki teklif farklı ve ardışık numara alır; 999. tekliften sonraki `-1000` olur.
-- [ ] AC-4 — Doğrulama: boş zorunlu alanlar, 121 karakterlik başlık, 2.001 karakterlik kapsam notu, yarının tarihi [NEEDS CLARIFICATION: G3 alt sınırı] her biri ilgili alanda Türkçe hata verir ve hiçbir teklif, sürüm ya da müşteri oluşmaz; girilen değerler korunur. 120 karakter başlık, 2.000 karakter not ve bugünün tarihi kabul edilir.
-- [ ] AC-5 — Tutar: `1.100.000` → 110.000.000 kuruş, `1.100.000,50` → 110.000.050, `0,01` → 1, `10.000.000.000` → 1.000.000.000.000 kabul edilir; `0`, `-5`, `1.100.000,505`, `10.000.000.000,01`, `abc`, boş değer reddedilir [NEEDS CLARIFICATION: G7 — bin ayracı / ₺ / boşluk örnekleri]. Hiçbir katmanda float kullanılmaz (R-10).
-- [ ] AC-6 — Liste: sütunlar numara, müşteri, başlık, durum ("Taslak"), tutar, tarih; sıralama [NEEDS CLARIFICATION: G4]; 26. teklif ikinci sayfadadır; tutarlar `₺1.100.000` ve `₺1.100.000,50` biçimindedir; "Tüm tutarlar KDV hariç" notu görünür.
+- [ ] AC-4 — Doğrulama: boş zorunlu alanlar, 121 karakterlik başlık, 2.001 karakterlik kapsam notu, yarının tarihi ve 1999-12-31 her biri ilgili alanda Türkçe hata verir ve hiçbir teklif, sürüm ya da müşteri oluşmaz; girilen değerler korunur. 120 karakter başlık, 2.000 karakter not, bugünün tarihi ve 2000-01-01 kabul edilir.
+- [ ] AC-5 — Tutar: `1.100.000` → 110.000.000 kuruş, `1.100.000,50` → 110.000.050, `0,01` → 1, `10.000.000.000` → 1.000.000.000.000 kabul edilir; `0`, `-5`, `1.100.000,505`, `10.000.000.000,01`, `abc`, boş değer, `1.10.000` ve `1100000.50` reddedilir; `1100000`, ` ₺1.100.000 ` → 110.000.000 kabul edilir. Hiçbir katmanda float kullanılmaz (R-10).
+- [ ] AC-6 — Liste: sütunlar numara, müşteri, başlık, durum ("Taslak"), tutar, tarih; sıralama teklif tarihi yeniden eskiye, aynı tarihte numara büyükten küçüğe; 26. teklif ikinci sayfadadır; tutarlar `₺1.100.000` ve `₺1.100.000,50` biçimindedir; "Tüm tutarlar KDV hariç" notu görünür.
 - [ ] AC-7 — Boş durum: teklifi olmayan kurumda Teklif Hattı boş durum mesajını gösterir; Sahip ve Satış "Yeni teklif" düğmesini görür.
-- [ ] AC-8 — Yetki: Finans ve Görüntüleyici Teklif Hattı'nı görür, "Yeni teklif" düğmesini görmez; oluşturma sayfasına doğrudan gidiş ve oluşturma işleminin doğrudan çağrılması reddedilir [NEEDS CLARIFICATION: G5] ve kayıt oluşmaz. Girişsiz Teklif Hattı ve form giriş sayfasına yönlendirir.
+- [ ] AC-8 — Yetki: Finans ve Görüntüleyici Teklif Hattı'nı görür, "Yeni teklif" düğmesini görmez; oluşturma sayfasına doğrudan gidiş ve oluşturma işleminin doğrudan çağrılması Türkçe yetki sayfasıyla (403) reddedilir ve kayıt oluşmaz. Girişsiz Teklif Hattı ve form giriş sayfasına yönlendirir.
 - [ ] AC-9 — Kiracı izolasyonu: iki kurum varken A'nın kullanıcısı listede ve müşteri önerilerinde yalnız A'nın kayıtlarını görür; B'nin müşterisinin unvanı A'da yazılırsa A'da yeni müşteri açılır (B'ninkine bağlanmaz); B'ye ait bir müşteri ya da teklif kimliği doğrudan gönderilirse işlem reddedilir ve B'nin verisi değişmez.
 - [ ] AC-10 — Menüde "Karne" ve "Teklif Hattı" bulunur, ikisi de çalışır (0001 AC-7'nin menü maddesi bu spec ile değişir).
 - [ ] AC-11 — Mimari kurallar check'te zorlanır: Money çerçeve bağımlılığı (`Illuminate\*`, Eloquent, `DB`) kullanmaz; kapsam atlatma taraması R-11'deki yolları (kapsamsız model sorgusu, bağlantıya erişim, metin adıyla bağlantı çözümü; rota ve görünüm dosyaları) yakalar — her yol bir kasıtlı kırmayla kırmızıya döner.
