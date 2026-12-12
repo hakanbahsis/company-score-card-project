@@ -5,11 +5,16 @@
 
     <section class="max-w-2xl px-8 py-6">
         <form wire:submit="save" class="space-y-4 rounded-lg bg-white p-6 shadow-sm" novalidate>
-            {{-- Customer: a combobox; arrows move through suggestions, Enter picks, Escape closes (G6, AC-12). --}}
-            <div x-data="{ open: false, active: -1, count: {{ count($this->suggestions) }} }"
-                 x-effect="count = {{ count($this->suggestions) }}; if (active >= count) active = -1">
+            {{-- Customer: a combobox; arrows move through suggestions, Enter picks, Escape closes (G6, AC-12).
+                 x-data stays the same text on every render, so Livewire's morph keeps the Alpine state (open,
+                 active); the number of options is read from the list itself (VERIFY round 1, M-1). The name
+                 is a deferred model sent every 250 ms while typing and always with save, so Enter right
+                 after typing never saves without it (VERIFY round 1, L-1). --}}
+            <div x-data="{ open: false, active: -1, count: 0,
+                           sync() { this.count = this.$refs.list.querySelectorAll('[role=option]').length; if (this.active >= this.count) this.active = -1 } }"
+                 x-init="sync(); new MutationObserver(() => sync()).observe($refs.list, { childList: true })">
                 <label for="customerName" class="mb-1 block text-sm font-medium">{{ __('quotes.columns.customer') }}</label>
-                <input id="customerName" type="text" autocomplete="off" wire:model.live.debounce.250ms="customerName"
+                <input id="customerName" type="text" autocomplete="off" wire:model="customerName" x-on:input.debounce.250ms="$wire.$commit()"
                     role="combobox" aria-autocomplete="list" aria-controls="customer-suggestions"
                     :aria-expanded="open && count > 0 ? 'true' : 'false'"
                     :aria-activedescendant="active >= 0 ? 'customer-option-' + active : null"
@@ -20,7 +25,7 @@
                     @keydown.escape="open = false; active = -1" @blur="setTimeout(() => open = false, 150)"
                     class="w-full rounded border border-slate-400 px-3 py-2 focus:border-blue-700 focus:outline-2 focus:outline-blue-700"
                     @error('customerName') aria-invalid="true" aria-describedby="customerName-error" @enderror>
-                <ul id="customer-suggestions" role="listbox" aria-label="{{ __('quotes.suggestions') }}" x-show="open && count > 0"
+                <ul id="customer-suggestions" role="listbox" x-ref="list" aria-label="{{ __('quotes.suggestions') }}" x-show="open && count > 0"
                     class="mt-1 rounded border border-slate-300 bg-white shadow-sm">
                     @foreach ($this->suggestions as $i => $suggestion)
                         <li id="customer-option-{{ $i }}" role="option" wire:key="customer-option-{{ $i }}"
