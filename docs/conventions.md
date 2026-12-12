@@ -59,7 +59,7 @@
 - Büyük Excel belleği tüketir — chunk okuma, kuyrukta işleme, geçersiz satır raporu, tamamı-ya-hiç transaction — from bootstrap 2026-12-12
 - Çeyrek takvime değil mali yıla göre — hep `Period` + kurum ayarı — from bootstrap 2026-12-12
 - Türkçe I/İ: `mb_strtolower('YAPI')` → `yapi`, `mb_strtolower('MICROSOFT')` Türkçe kuralla → `mıcrosoft`; MySQL `unicode_ci` de i/ı'yı tutarlı eşlemez — eşleşme anahtarında dört harf (`I`, `İ`, `ı`, `i`) tek harfe (`i`) katlanır, PHP'de üretilir, `utf8mb4_bin` sütunda karşılaştırılır — from plan 0002 R2, review round 1 M-2, 2026-12-12
-- Var olmayan satıra `SELECT … FOR UPDATE` + INSERT, REPEATABLE READ'de gap lock yüzünden deadlock verir; `createOrFirst`'ün yedek okuması da transaction'ın eski anlık görüntüsünü okur — önce savepoint içinde oluştur (tekil ihlali yut), sonra kilitli okuyarak al — from spec 0002, review round 1 (M-1)
+- Var olmayan satıra `SELECT … FOR UPDATE` + INSERT, REPEATABLE READ'de gap lock yüzünden deadlock verir; transaction'da daha önce tutarlı (kilitsiz) bir okuma yapıldıysa `createOrFirst`'ün yedek okuması o eski anlık görüntüyü okur ve diğer isteğin satırını görmez — önce savepoint içinde oluştur (tekil ihlali yut), sonra kilitli okuyarak al — from spec 0002, review round 1 (M-1), round 2 (I-1)
 - Route-model binding kiracı bağlamından önce çalışır — `ResolveTenant` priority listesinde `SubstituteBindings`'ten önce olmalı (B-8) — from spec 0001, review round 1 (L-3)
 
 ## Enforced by tooling
