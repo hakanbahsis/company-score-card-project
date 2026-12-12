@@ -68,3 +68,4 @@
 - Larastan / PHPStan seviye 8 — tipler, null güvenliği
 - Pest `arch()` — `docs/architecture.md` "Forbidden dependencies" 1–7
 - `composer audit` — bilinen CVE'li bağımlılık check'i kırmızı yapar
+- Livewire public Eloquent model property sonraki istekte global scope olmadan geri yüklenir — model değil `#[Locked] int` id tutulur, her istekte kapsamlı sorguyla okunur; route-model binding yerine `{number}` gibi düz parametre (B-8) — from spec 0003 2026-12-12

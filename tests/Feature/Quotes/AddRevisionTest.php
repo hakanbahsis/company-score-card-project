@@ -139,3 +139,53 @@ it('writes neither revision nor history when the history entry cannot be written
     expect(QuoteRevision::query()->count())->toBe(1)
         ->and(EventLog::query()->count())->toBe(0);
 });
+
+/*
+| The form (AC-2, AC-3, AC-7 on screen).
+*/
+it('opens the form filled from the latest revision and today, saves, and shows the detail with the new revision (AC-2)', function () {
+    [$actor, $quote] = draftWithR0(Role::Sales);
+
+    $form = Livewire\Livewire::actingAs($actor)->test(App\Modules\Quotes\Livewire\AddRevision::class, ['number' => $quote->number])
+        ->assertSet('amount', '₺1.100.000')
+        ->assertSet('scopeNote', '')
+        ->assertSet('revisedOn', '2026-06-15');
+
+    $form->set('amount', '1.050.000,50')->set('scopeNote', 'Kapsam daraldı')->call('save')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('quotes.show', ['number' => $quote->number]));
+
+    app(TenantContext::class)->clear();
+    $page = $this->actingAs($actor)->get('/teklifler/'.$quote->number)->assertOk();
+    $page->assertSeeText('R1 sürümü eklendi.');
+    $list = $this->actingAs($actor)->get('/teklifler')->assertOk();
+    $list->assertSeeText('₺1.050.000,50');
+});
+
+it('keeps what was typed and shows each error under its field (AC-3)', function () {
+    [$actor, $quote] = draftWithR0();
+
+    Livewire\Livewire::actingAs($actor)->test(App\Modules\Quotes\Livewire\AddRevision::class, ['number' => $quote->number])
+        ->set('amount', '')->set('scopeNote', str_repeat('a', 2001))->set('revisedOn', '2026-06-16')
+        ->call('save')
+        ->assertHasErrors(['amount', 'scopeNote', 'revisedOn'])
+        ->assertSee('Tutar alanı zorunludur.')
+        ->assertSet('scopeNote', str_repeat('a', 2001))
+        ->assertSet('revisedOn', '2026-06-16');
+
+    expect(QuoteRevision::query()->count())->toBe(1);
+});
+
+it('tells the user to reload when someone added a revision after the form was opened (AC-7)', function () {
+    [$actor, $quote] = draftWithR0();
+    $stale = Livewire\Livewire::actingAs($actor)->test(App\Modules\Quotes\Livewire\AddRevision::class, ['number' => $quote->number]);
+    addRevision($actor, $quote, 0, revisionInput());
+
+    $stale->set('amount', '900.000')->call('save')
+        ->assertHasErrors('form')
+        ->assertSee('Teklif bu arada güncellendi, sayfayı yenileyin.')
+        ->assertNoRedirect();
+
+    expect($quote->revisions()->pluck('revision')->all())->toBe([0, 1])
+        ->and(EventLog::query()->count())->toBe(1);
+});
