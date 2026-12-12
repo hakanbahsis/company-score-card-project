@@ -11,15 +11,21 @@ use Illuminate\Database\Eloquent\Model;
 /** Models that are not organization-owned: the tenant itself. Adding one is a spec decision. */
 const TENANTLESS_MODELS = [Organization::class];
 
+/*
+| One expectation per forbidden class: Pest 4 does not check an array subject with toBeUsedIn
+| (VERIFY round 1, H-1). Each is proven red by a deliberate break.
+*/
+const RAW_DATABASE_ACCESS = [
+    'Illuminate\Support\Facades\DB',
+    'Illuminate\Database\DatabaseManager',
+    'Illuminate\Database\ConnectionInterface',
+    'Illuminate\Database\Connection',
+    'Illuminate\Database\Query\Builder',
+];
+
 arch('raw database access is used only in the Tenancy module')
-    ->expect([
-        'Illuminate\Support\Facades\DB',
-        'Illuminate\Database\DatabaseManager',
-        'Illuminate\Database\ConnectionInterface',
-        'Illuminate\Database\Connection',
-        'Illuminate\Database\Query\Builder',
-    ])
-    ->not->toBeUsedIn('App')
+    ->expect('App')
+    ->not->toUse(RAW_DATABASE_ACCESS)
     ->ignoring('App\Modules\Tenancy');
 
 it('makes every model under app/Modules organization-owned', function () {
