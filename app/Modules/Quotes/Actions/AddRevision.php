@@ -74,6 +74,8 @@ final class AddRevision
             $locked = Quote::query()->whereKey($quote->id)->lockForUpdate()->firstOrFail();
             $latest = $locked->revisions()->orderByDesc('revision')->firstOrFail();
 
+            // Draft is the only status until spec 0004 adds the others; the check guards that change.
+            // @phpstan-ignore notIdentical.alwaysFalse
             if ($locked->status !== QuoteStatus::Draft || $latest->revision !== $expectedRevision) {
                 throw new QuoteChanged;
             }

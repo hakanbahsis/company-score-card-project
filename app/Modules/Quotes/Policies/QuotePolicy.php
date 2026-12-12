@@ -31,6 +31,8 @@ final class QuotePolicy
     /** Spec 0003 R-3: a new revision goes on a draft quote; other statuses come with spec 0004. */
     public function addRevision(User $user, Quote $quote): bool
     {
+        // Draft is the only status until spec 0004 adds the others.
+        // @phpstan-ignore identical.alwaysTrue
         return $this->create($user) && $quote->status === QuoteStatus::Draft;
     }
 }
