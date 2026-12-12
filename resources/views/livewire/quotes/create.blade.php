@@ -4,7 +4,10 @@
     </header>
 
     <section class="max-w-2xl px-8 py-6">
-        <form wire:submit="save" class="space-y-4 rounded-lg bg-white p-6 shadow-sm" novalidate>
+        {{-- saving: set on submit so a name commit still waiting on its 250 ms delay is not sent after save;
+             it would use up the success message before Teklif Hattı opens (VERIFY round 2, L-1). Typing again
+             clears it, so suggestions keep working after a failed save. --}}
+        <form wire:submit="save" x-data="{ saving: false }" @submit="saving = true" class="space-y-4 rounded-lg bg-white p-6 shadow-sm" novalidate>
             {{-- Customer: a combobox; arrows move through suggestions, Enter picks, Escape closes (G6, AC-12).
                  x-data stays the same text on every render, so Livewire's morph keeps the Alpine state (open,
                  active); the number of options is read from the list itself (VERIFY round 1, M-1). The name
@@ -14,11 +17,11 @@
                            sync() { this.count = this.$refs.list.querySelectorAll('[role=option]').length; if (this.active >= this.count) this.active = -1 } }"
                  x-init="sync(); new MutationObserver(() => sync()).observe($refs.list, { childList: true })">
                 <label for="customerName" class="mb-1 block text-sm font-medium">{{ __('quotes.columns.customer') }}</label>
-                <input id="customerName" type="text" autocomplete="off" wire:model="customerName" x-on:input.debounce.250ms="$wire.$commit()"
+                <input id="customerName" type="text" autocomplete="off" wire:model="customerName" x-on:input.debounce.250ms="if (! saving) $wire.$commit()"
                     role="combobox" aria-autocomplete="list" aria-controls="customer-suggestions"
                     :aria-expanded="open && count > 0 ? 'true' : 'false'"
                     :aria-activedescendant="active >= 0 ? 'customer-option-' + active : null"
-                    @focus="open = true" @input="open = true; active = -1"
+                    @focus="open = true" @input="saving = false; open = true; active = -1"
                     @keydown.arrow-down.prevent="open = true; active = Math.min(active + 1, count - 1)"
                     @keydown.arrow-up.prevent="active = Math.max(active - 1, -1)"
                     @keydown.enter="if (open && active >= 0) { $event.preventDefault(); document.getElementById('customer-option-' + active).click(); open = false; active = -1 }"
