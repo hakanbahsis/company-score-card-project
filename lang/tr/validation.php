@@ -2,19 +2,19 @@
 
 // Only the rules this application uses (plan 0001, R9). Add a rule's message when a spec adds the rule.
 return [
-    'after_or_equal' => ':attribute :date veya sonrası olmalıdır.',
-    'before_or_equal' => ':attribute :date veya öncesi olmalıdır.',
-    'confirmed' => ':attribute alanı tekrarıyla eşleşmiyor.',
-    'date_format' => ':attribute :format biçiminde olmalıdır.',
-    'email' => ':attribute geçerli bir e-posta adresi olmalıdır.',
+    'after_or_equal' => ':Attribute :date veya sonrası olmalıdır.',
+    'before_or_equal' => ':Attribute :date veya öncesi olmalıdır.',
+    'confirmed' => ':Attribute alanı tekrarıyla eşleşmiyor.',
+    'date_format' => ':Attribute :format biçiminde olmalıdır.',
+    'email' => ':Attribute geçerli bir e-posta adresi olmalıdır.',
     'max' => [
-        'string' => ':attribute en fazla :max karakter olabilir.',
+        'string' => ':Attribute en fazla :max karakter olabilir.',
     ],
     'min' => [
-        'string' => ':attribute en az :min karakter olmalıdır.',
+        'string' => ':Attribute en az :min karakter olmalıdır.',
     ],
-    'required' => ':attribute alanı zorunludur.',
-    'string' => ':attribute metin olmalıdır.',
+    'required' => ':Attribute alanı zorunludur.',
+    'string' => ':Attribute metin olmalıdır.',
     'unique' => 'Bu :attribute zaten kayıtlı.',
 
     'attributes' => [
@@ -28,5 +28,6 @@ return [
         'amount' => 'tutar',
         'scopeNote' => 'kapsam notu',
         'quotedOn' => 'teklif tarihi',
+        'revisedOn' => 'sürüm tarihi',
     ],
 ];

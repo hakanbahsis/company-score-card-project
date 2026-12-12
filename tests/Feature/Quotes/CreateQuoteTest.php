@@ -236,7 +236,7 @@ it('keeps what was typed and shows the error under the field (AC-4)', function (
         ->assertSet('scopeNote', 'Zemin ve aydınlatma');
 
     expect(Quote::query()->count())->toBe(0);
-    $form->assertSee('başlık alanı zorunludur.');
+    $form->assertSee('Başlık alanı zorunludur.');
 });
 
 it('shows the amount rule that was broken (AC-5)', function (string $typed, string $message) {
