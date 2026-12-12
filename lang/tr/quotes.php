@@ -21,6 +21,10 @@ return [
         'amount' => 'Tutar',
         'quoted_on' => 'Tarih',
     ],
+    'fields' => [
+        'scope_note' => 'Kapsam notu',
+        'quoted_on' => 'Teklif tarihi',
+    ],
     'status' => [
         'draft' => 'Taslak',
     ],
@@ -30,4 +34,10 @@ return [
         'too_large' => 'Tutar en fazla ₺10.000.000.000 olabilir.',
     ],
     'amount_help' => 'Örnek: 1.100.000 veya 1.100.000,50',
+    'pagination' => [
+        'label' => 'Sayfalar',
+        'summary' => ':total tekliften :first–:last arası',
+        'previous' => 'Önceki',
+        'next' => 'Sonraki',
+    ],
 ];

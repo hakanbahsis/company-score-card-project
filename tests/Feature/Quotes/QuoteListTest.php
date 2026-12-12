@@ -64,8 +64,14 @@ it('shows 25 quotes a page; the 26th is on the second page (AC-6)', function () 
     }
     app(TenantContext::class)->clear();
 
-    $first = quoteRows(listPage($this->actingAs($owner)->get('/teklifler')->getContent()));
-    $second = quoteRows(listPage($this->actingAs($owner)->get('/teklifler?page=2')->getContent()));
+    $firstPage = $this->actingAs($owner)->get('/teklifler');
+    $secondPage = $this->actingAs($owner)->get('/teklifler?page=2');
+    $first = quoteRows(listPage($firstPage->getContent()));
+    $second = quoteRows(listPage($secondPage->getContent()));
+
+    // The paging is in Turkish, like the rest of the interface (VERIFY round 1, L-4).
+    $firstPage->assertSeeText('26 tekliften 1–25 arası')->assertSeeText('Sonraki')->assertDontSeeText('Showing');
+    $secondPage->assertSeeText('26 tekliften 26–26 arası')->assertSeeText('Önceki')->assertDontSeeText('results');
 
     expect($first)->toHaveCount(25)
         ->and($first[0][0])->toBe('TKF-2026-026')

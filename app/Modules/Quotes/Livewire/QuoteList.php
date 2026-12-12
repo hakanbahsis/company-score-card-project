@@ -22,6 +22,11 @@ class QuoteList extends Component
 
     public const PER_PAGE = 25;
 
+    public function paginationView(): string
+    {
+        return 'livewire.quotes.pagination';
+    }
+
     public function render(): View
     {
         $this->authorize('viewAny', Quote::class);
