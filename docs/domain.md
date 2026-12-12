@@ -1,7 +1,7 @@
 # Domain
 
 > Ortak dil: iş, insanlar ve agent'lar arasında. Burada olmayan bir terim için agent kendi anlamını
-> uydurur. Kaynak: `sirket-karnesi-domain-brief.pdf` (Alan Tanım Dokümanı v1.0, Aralık 2026) +
+> uydurur. Kaynak: `docs/sirket-karnesi-domain-brief.pdf` (Alan Tanım Dokümanı v1.0, Aralık 2026) +
 > bootstrap kararları (2026-12-12). Ürün tanımı ve kapsam: `docs/architecture.md`, "System overview".
 
 ## Ubiquitous language
