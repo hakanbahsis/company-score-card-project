@@ -126,7 +126,8 @@ it('rejects an email that is already registered, whatever its letter case (AC-3)
 it('stores the email trimmed and in lower case (R-2)', function () {
     submitRegistration(validRegistration(['email' => '  Selim@Boreas.TEST ']))->assertHasNoErrors();
 
-    $this->assertDatabaseHas('users', ['email' => 'selim@boreas.test']);
+    // Compared in PHP, not SQL: the ci collation would match any letter case (VERIFY round 1, L-1).
+    expect(DB::table('users')->value('email'))->toBe('selim@boreas.test');
 });
 
 it('creates no organization when the user cannot be created (R-1, one unit)', function () {
