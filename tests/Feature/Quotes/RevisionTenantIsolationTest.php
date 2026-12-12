@@ -49,7 +49,11 @@ it('answers 404, never 403, to every role of A for a number only B has: detail a
     // Finance and Viewer may not open the form at all: a 403 here would tell them B's quote exists.
     $userA = $role === Role::Owner ? $ownerA : userIn(Organization::query()->findOrFail($ownerA->organization_id), ['role' => $role]);
 
-    $this->actingAs($userA)->get('/teklifler/'.$onlyB->number.$suffix)->assertNotFound();
+    $this->actingAs($userA)->get('/teklifler/'.$onlyB->number.$suffix)
+        ->assertNotFound()
+        ->assertSeeText('Sayfa bulunamadı')
+        ->assertSeeText('Aradığınız kayıt bulunamadı ya da kaldırılmış.')
+        ->assertDontSeeText('Not Found');
 })->with([
     'Owner' => [Role::Owner],
     'Finance' => [Role::Finance],

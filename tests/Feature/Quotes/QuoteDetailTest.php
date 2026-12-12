@@ -77,5 +77,5 @@ it('says there is no history for a quote opened before the history existed (AC-1
 it('answers 404 for a number that does not exist', function () {
     $owner = userIn(Organization::factory()->create());
 
-    $this->actingAs($owner)->get('/teklifler/TKF-2026-999')->assertNotFound();
+    $this->actingAs($owner)->get('/teklifler/TKF-2026-999')->assertNotFound()->assertSeeText('Sayfa bulunamadı');
 });
