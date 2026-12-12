@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Access\Enums\Role;
 use App\Modules\Audit\Models\EventLog;
 use App\Modules\Quotes\Actions\AddRevision;
 use App\Modules\Quotes\Actions\CreateDraftQuote;
@@ -43,11 +44,17 @@ it('shows A its own quote under a number B also has, never B\'s (AC-6)', functio
         ->assertSeeText('A teklifi')->assertDontSeeText('B teklifi')->assertDontSeeText('₺2.000');
 });
 
-it('answers 404 to A for a number only B has: detail and form (AC-6)', function (string $suffix) {
+it('answers 404, never 403, to every role of A for a number only B has: detail and form (AC-6, plan R9)', function (Role $role, string $suffix) {
     [$ownerA, , , $onlyB] = twoOrganizationsWithTheSameNumber();
+    // Finance and Viewer may not open the form at all: a 403 here would tell them B's quote exists.
+    $userA = $role === Role::Owner ? $ownerA : userIn(Organization::query()->findOrFail($ownerA->organization_id), ['role' => $role]);
 
-    $this->actingAs($ownerA)->get('/teklifler/'.$onlyB->number.$suffix)->assertNotFound();
-})->with(['detail' => [''], 'form' => ['/yeni-surum']]);
+    $this->actingAs($userA)->get('/teklifler/'.$onlyB->number.$suffix)->assertNotFound();
+})->with([
+    'Owner' => [Role::Owner],
+    'Finance' => [Role::Finance],
+    'Viewer' => [Role::Viewer],
+])->with(['detail' => [''], 'form' => ['/yeni-surum']]);
 
 it('refuses A a revision on B\'s quote; B\'s quote, revisions and history stay as they were (AC-6)', function () {
     [$ownerA, , $quoteB] = twoOrganizationsWithTheSameNumber();

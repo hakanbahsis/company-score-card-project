@@ -101,8 +101,8 @@ it('rejects invalid input field by field and writes nothing (AC-3)', function (a
     'letters' => [['amount' => 'abc'], 'amount', null],
     'wrong grouping' => [['amount' => '1.10.000'], 'amount', null],
     'dot as decimal' => [['amount' => '1100000.50'], 'amount', null],
-    '2001-character note' => [['scopeNote' => str_repeat('a', 2001)], 'scopeNote', null],
-    'tomorrow' => [['revisedOn' => '2026-06-16'], 'revisedOn', null],
+    '2001-character note' => [['scopeNote' => str_repeat('a', 2001)], 'scopeNote', 'Kapsam notu en fazla 2000 karakter olabilir.'],
+    'tomorrow' => [['revisedOn' => '2026-06-16'], 'revisedOn', 'Sürüm tarihi 2026-06-15 veya öncesi olmalıdır.'],
     'a day before the previous revision' => [['revisedOn' => '2026-06-09'], 'revisedOn', 'Sürüm tarihi bir önceki sürümün tarihinden (10.06.2026) önce olamaz.'],
     'same amount and note as before' => [['amount' => '1.100.000', 'scopeNote' => null, 'revisedOn' => '2026-06-12'], 'amount', 'Bu sürüm bir öncekiyle aynı; tutarı ya da kapsam notunu değiştirin.'],
     'same amount, note only spaces' => [['amount' => '1.100.000', 'scopeNote' => '   '], 'amount', 'Bu sürüm bir öncekiyle aynı; tutarı ya da kapsam notunu değiştirin.'],
@@ -189,3 +189,24 @@ it('tells the user to reload when someone added a revision after the form was op
     expect($quote->revisions()->pluck('revision')->all())->toBe([0, 1])
         ->and(EventLog::query()->count())->toBe(1);
 });
+
+it('shows the Action\'s refusals under their field and keeps what was typed (AC-3)', function (array $typed, string $field, string $message) {
+    [$actor, $quote] = draftWithR0();
+
+    $form = Livewire\Livewire::actingAs($actor)->test(App\Modules\Quotes\Livewire\AddRevision::class, ['number' => $quote->number]);
+    foreach ($typed as $name => $value) {
+        $form->set($name, $value);
+    }
+    $form->call('save')
+        ->assertHasErrors([$field])
+        ->assertSee($message)
+        ->assertNoRedirect();
+    foreach ($typed as $name => $value) {
+        $form->assertSet($name, $value);
+    }
+
+    expect(QuoteRevision::query()->count())->toBe(1);
+})->with([
+    'same as the previous revision' => [['amount' => '1.100.000', 'scopeNote' => '', 'revisedOn' => '2026-06-12'], 'amount', 'Bu sürüm bir öncekiyle aynı; tutarı ya da kapsam notunu değiştirin.'],
+    'before the previous revision' => [['amount' => '900.000', 'scopeNote' => 'Daraldı', 'revisedOn' => '2026-06-09'], 'revisedOn', 'Sürüm tarihi bir önceki sürümün tarihinden (10.06.2026) önce olamaz.'],
+]);
