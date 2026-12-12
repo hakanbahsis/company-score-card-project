@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Modules\Access\Livewire\Login;
 use App\Modules\Access\Livewire\Register;
+use App\Modules\Quotes\Livewire\CreateQuote;
+use App\Modules\Quotes\Livewire\QuoteList;
 use App\Modules\Quotes\Models\Quote;
 use App\Modules\Quotes\Policies\QuotePolicy;
 use App\Modules\Scorecard\Livewire\ScorecardPage;
@@ -38,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('access.register', Register::class);
         Livewire::component('access.login', Login::class);
         Livewire::component('scorecard.page', ScorecardPage::class);
+        Livewire::component('quotes.list', QuoteList::class);
+        Livewire::component('quotes.create', CreateQuote::class);
 
         Gate::policy(Quote::class, QuotePolicy::class);
     }

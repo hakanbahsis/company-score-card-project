@@ -25,7 +25,8 @@ class QuoteFactory extends Factory
      */
     public function definition(): array
     {
-        $sequence = ++self::$sequence;
+        // Far above the numbers CreateDraftQuote hands out in a test, so the two never collide.
+        $sequence = 100_000 + ++self::$sequence;
 
         return [
             'customer_id' => Customer::factory(),

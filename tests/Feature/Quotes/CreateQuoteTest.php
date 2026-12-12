@@ -5,12 +5,16 @@ use App\Modules\Access\Models\User;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Quotes\Actions\CreateDraftQuote;
 use App\Modules\Quotes\Enums\QuoteStatus;
+use App\Modules\Quotes\Livewire\CreateQuote;
 use App\Modules\Quotes\Models\Quote;
 use App\Modules\Quotes\Models\QuoteRevision;
 use App\Modules\Tenancy\Models\Organization;
 use App\Modules\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 
 /*
 | Spec 0002 R-1…R-4 through the one way to create a quote (AC-1, AC-2, AC-4).
@@ -143,4 +147,66 @@ it('takes "today" in Istanbul, not UTC (plan R6)', function () {
     expect($quote->quoted_on->toDateString())->toBe('2026-06-16');
     expect(fn () => app(CreateDraftQuote::class)->handle($actor, quoteInput(['quotedOn' => '2026-06-17'])))
         ->toThrow(ValidationException::class);
+});
+
+/*
+| The form (spec 0002 UX; AC-1, AC-2, AC-4).
+*/
+function fillQuoteForm(Testable $form, array $overrides = []): Testable
+{
+    foreach (quoteInput($overrides) as $field => $value) {
+        $form->set($field, $value);
+    }
+
+    return $form;
+}
+
+it('saves from the form, returns to Teklif Hattı with the number and lists the quote first (AC-1)', function () {
+    $this->travelTo(CarbonImmutable::parse('2026-06-15 10:00', 'Europe/Istanbul'));
+    $actor = quoteActor();
+    Quote::factory()->withAmount(100)->create(['quoted_on' => '2026-06-14']);
+
+    $form = Livewire::actingAs($actor)->test(CreateQuote::class)->assertSet('quotedOn', '2026-06-15');
+    fillQuoteForm($form)->call('save')->assertHasNoErrors()->assertRedirect(route('quotes.index'));
+
+    $page = $this->actingAs($actor)->get('/teklifler')->assertOk();
+    $page->assertSeeText('TKF-2026-001 oluşturuldu.');
+    $firstRow = Str::between($page->getContent(), 'data-testid="quote-row"', '</tr>');
+    expect($firstRow)->toContain('TKF-2026-001')->toContain('₺1.100.000,50');
+});
+
+it('keeps what was typed and shows the error under the field (AC-4)', function () {
+    $actor = quoteActor();
+
+    $form = fillQuoteForm(Livewire::actingAs($actor)->test(CreateQuote::class), ['amount' => '1.10.000', 'title' => ''])
+        ->call('save')
+        ->assertHasErrors(['amount', 'title'])
+        ->assertSet('customerName', 'Boreas Yapı')
+        ->assertSet('amount', '1.10.000')
+        ->assertSet('scopeNote', 'Zemin ve aydınlatma');
+
+    expect(Quote::query()->count())->toBe(0);
+    $form->assertSee('başlık alanı zorunludur.');
+});
+
+it('shows the amount rule that was broken (AC-5)', function (string $typed, string $message) {
+    fillQuoteForm(Livewire::actingAs(quoteActor())->test(CreateQuote::class), ['amount' => $typed])
+        ->call('save')
+        ->assertHasErrors(['amount'])
+        ->assertSee($message);
+})->with([
+    ['abc', 'Tutar geçerli bir biçimde olmalıdır'],
+    ['0', 'Tutar sıfırdan büyük olmalıdır.'],
+    ['10.000.000.000,01', 'Tutar en fazla ₺10.000.000.000 olabilir.'],
+]);
+
+it('says when a new customer will be created and when the name is a known customer (AC-2)', function () {
+    $actor = quoteActor();
+    app(CreateDraftQuote::class)->handle($actor, quoteInput(['customerName' => 'Boreas Yapı']));
+
+    Livewire::actingAs($actor)->test(CreateQuote::class)
+        ->set('customerName', 'Yeni Firma')->assertSee('Bu unvanla yeni müşteri oluşturulacak.')
+        ->set('customerName', ' boreas YAPI ')->assertDontSee('Bu unvanla yeni müşteri oluşturulacak.')
+        ->set('customerName', 'bor')->assertSee('Boreas Yapı')
+        ->call('chooseCustomer', 'Boreas Yapı')->assertSet('customerName', 'Boreas Yapı');
 });

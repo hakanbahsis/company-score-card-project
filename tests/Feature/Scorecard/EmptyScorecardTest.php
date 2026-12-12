@@ -2,7 +2,7 @@
 
 use App\Modules\Tenancy\Models\Organization;
 
-it('shows the organization, the user and role, four empty cards, the VAT note and only Karne in the menu (AC-7)', function () {
+it('shows the organization, the user and role, four empty cards, the VAT note and the menu (AC-7)', function () {
     $organization = Organization::factory()->create(['name' => 'Vega Lojistik']);
     $user = userIn($organization, ['name' => 'Aslı Demir']);
 
@@ -24,7 +24,7 @@ it('shows the organization, the user and role, four empty cards, the VAT note an
         expect($card->textContent)->toContain('Henüz veri yok');
     }
 
+    // Spec 0002 AC-10 adds Teklif Hattı (docs/testing.md, Lists that grow).
     $menuItems = $xpath->query('//*[@data-testid="main-nav"]/li');
-    expect($menuItems->length)->toBe(1)
-        ->and(trim($menuItems->item(0)->textContent))->toBe('Karne');
+    expect(array_map(fn ($li) => trim($li->textContent), iterator_to_array($menuItems)))->toBe(['Karne', 'Teklif Hattı']);
 });

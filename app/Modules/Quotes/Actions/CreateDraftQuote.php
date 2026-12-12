@@ -14,6 +14,7 @@ use App\Modules\Tenancy\Actions\NextNumber;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Tenancy\Transaction;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -44,14 +45,14 @@ final class CreateDraftQuote
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string|Closure>>
      */
     public static function rules(): array
     {
         return [
             'customerName' => ['required', 'string', 'max:'.Customer::NAME_MAX],
             'title' => ['required', 'string', 'max:120'],
-            'amount' => ['required', 'string'],
+            'amount' => ['required', 'string', self::amountRule()],
             'scopeNote' => ['nullable', 'string', 'max:2000'],
             'quotedOn' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.self::EARLIEST_DATE, 'before_or_equal:'.self::today()->toDateString()],
         ];
@@ -73,7 +74,7 @@ final class CreateDraftQuote
 
         /** @var array{customerName: string, title: string, amount: string, scopeNote: string|null, quotedOn: string} $valid */
         $valid = Validator::make($input, self::rules())->validate();
-        $amount = self::amount($valid['amount']);
+        $amount = Money::parse($valid['amount']);
         $quotedOn = CarbonImmutable::createFromFormat('Y-m-d', $valid['quotedOn'], self::TIMEZONE);
 
         if ($quotedOn === null) {
@@ -105,14 +106,17 @@ final class CreateDraftQuote
     }
 
     /**
-     * @throws ValidationException
+     * The amount as Money (spec 0002 R-4), in the same validation pass as the other fields so the
+     * form shows every error at once; the message names the rule that was broken.
      */
-    private static function amount(string $typed): Money
+    private static function amountRule(): Closure
     {
-        try {
-            return Money::parse($typed);
-        } catch (InvalidAmount $e) {
-            throw ValidationException::withMessages(['amount' => __('quotes.amount.'.$e->reason)]);
-        }
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            try {
+                Money::parse((string) $value);
+            } catch (InvalidAmount $e) {
+                $fail(__('quotes.amount.'.$e->reason));
+            }
+        };
     }
 }
