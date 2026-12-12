@@ -25,7 +25,13 @@ it('labels every field, offers suggestions as a keyboard combobox and disables t
         ->toContain('id="customer-suggestions" role="listbox"')
         ->toContain('@keydown.arrow-down.prevent')
         ->toContain('@keydown.enter')
-        ->toContain('type="submit" wire:loading.attr="disabled"');
+        // Disabled only while saving, not while suggestions load (VERIFY round 1, L-2).
+        ->toContain('type="submit" wire:loading.attr="disabled" wire:target="save"');
+
+    // Labels read as labels: each starts with a capital letter (VERIFY round 1, I-3).
+    foreach (['Müşteri', 'Başlık', 'Tutar', 'Kapsam notu', 'Teklif tarihi'] as $label) {
+        expect($html)->toMatch('/<label [^>]*>'.preg_quote($label, '/').'/u');
+    }
 });
 
 it('ties each error message to its field', function () {

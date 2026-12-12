@@ -59,7 +59,7 @@
             </div>
 
             <div>
-                <label for="scopeNote" class="mb-1 block text-sm font-medium">{{ __('validation.attributes.scopeNote') }}</label>
+                <label for="scopeNote" class="mb-1 block text-sm font-medium">{{ __('quotes.fields.scope_note') }}</label>
                 <textarea id="scopeNote" wire:model="scopeNote" rows="4" maxlength="2000"
                     class="w-full rounded border border-slate-400 px-3 py-2 focus:border-blue-700 focus:outline-2 focus:outline-blue-700"
                     @error('scopeNote') aria-invalid="true" aria-describedby="scopeNote-error" @enderror></textarea>
@@ -69,7 +69,7 @@
             </div>
 
             <div>
-                <label for="quotedOn" class="mb-1 block text-sm font-medium">{{ __('validation.attributes.quotedOn') }}</label>
+                <label for="quotedOn" class="mb-1 block text-sm font-medium">{{ __('quotes.fields.quoted_on') }}</label>
                 <input id="quotedOn" type="date" wire:model="quotedOn" min="{{ $earliest }}" max="{{ $today }}"
                     class="rounded border border-slate-400 px-3 py-2 focus:border-blue-700 focus:outline-2 focus:outline-blue-700"
                     @error('quotedOn') aria-invalid="true" aria-describedby="quotedOn-error" @enderror>
@@ -79,7 +79,7 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <button type="submit" wire:loading.attr="disabled"
+                <button type="submit" wire:loading.attr="disabled" wire:target="save"
                     class="rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-60">{{ __('quotes.save') }}</button>
                 <a href="{{ route('quotes.index') }}" class="text-sm font-medium text-blue-800 underline">{{ __('quotes.cancel') }}</a>
             </div>
