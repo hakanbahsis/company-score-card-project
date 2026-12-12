@@ -35,3 +35,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: `.env.example`'a yorumlu satır; canlıya çıkış spec'inin DoD'sinde `true` — Deferred by: hakanbahsis, 2026-12-12, dağıtım kapsam dışı
 - **B-10** — Proxy arkasında giriş sınırlaması aynı IP'yi görür (hedefli hesap kilitleme); TrustProxies yok — Source: spec 0001, review round 1 (app/Modules/Access/Actions/LogIn.php:24) — Severity: Info
   — Recommendation: dağıtım spec'inde `trustProxies(at: …)` — Deferred by: hakanbahsis, 2026-12-12, dağıtım topolojisine bağlı
+- **B-11** — Karne 390 px genişlikte taşıyor (yan menü sabit genişlik) — Source: spec 0001, VERIFY round 1 (resources/views/components/layouts/app.blade.php; S-5b) — Severity: Info
+  — Recommendation: Karne hesaplarını getiren spec'te telefon düzeni (brief §7: karne telefonda okunur) ve telefon genişliğinde ekran görüntüsü — Deferred by: hakanbahsis, 2026-12-12, spec 0001'de telefon düzeni kapsam dışı
