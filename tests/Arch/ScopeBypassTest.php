@@ -2,28 +2,51 @@
 
 /*
 | Removing the organization scope, or reaching the query builder or connection underneath it, is
-| allowed only inside the Tenancy module (docs/architecture.md, Forbidden dependencies 3; AC-9).
-| Arch expectations cannot see method calls or the global `DB` alias, so the source is scanned.
+| allowed only inside the Tenancy module (docs/architecture.md, Forbidden dependencies 3; spec 0001
+| AC-9, spec 0002 AC-11 / R-11, B-12). Arch expectations cannot see method calls, the global `DB`
+| alias or a container lookup by name, so the source is scanned: application code, routes and views.
 */
-const SCOPE_BYPASS = '/withoutGlobalScopes?\s*\(|newQueryWithoutScopes?\s*\(|->toBase\s*\(|->getQuery\s*\(|(?<!\w)DB::|app\(\s*[\'"]db[\'"]/';
+const SCOPE_BYPASS = [
+    'scope removal' => '/withoutGlobalScopes?\s*\(|newQueryWithoutScopes?\s*\(/',
+    'unscoped model query' => '/newModelQuery\s*\(/',
+    'query builder underneath' => '/->toBase\s*\(|->getQuery\s*\(/',
+    'connection access' => '/getConnection\s*\(|resolveConnection\s*\(/',
+    'DB alias' => '/(?<!\w)DB::/',
+    'connection by name' => '/(?:resolve|make|app)\(\s*[\'"]db(?:\.\w+)?[\'"]|(?:\$app|app\(\s*\))\[\s*[\'"]db(?:\.\w+)?[\'"]/',
+];
 
-it('bypasses the organization scope only inside the Tenancy module', function () {
-    $root = dirname(__DIR__, 2);
+const SCANNED_DIRECTORIES = ['app', 'routes', 'resources/views'];
+
+/**
+ * @return list<string> relative paths of files outside Tenancy that match a bypass pattern, with the pattern's name
+ */
+function scopeBypassOffenders(string $root): array
+{
     $offenders = [];
 
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/app', FilesystemIterator::SKIP_DOTS));
+    foreach (SCANNED_DIRECTORIES as $directory) {
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root.'/'.$directory, FilesystemIterator::SKIP_DOTS));
 
-    foreach ($files as $file) {
-        $path = str_replace('\\', '/', $file->getPathname());
+        foreach ($files as $file) {
+            $path = str_replace('\\', '/', $file->getPathname());
 
-        if (! str_ends_with($path, '.php') || str_contains($path, '/app/Modules/Tenancy/')) {
-            continue;
-        }
+            if (! str_ends_with($path, '.php') || str_contains($path, '/app/Modules/Tenancy/')) {
+                continue;
+            }
 
-        if (preg_match(SCOPE_BYPASS, (string) file_get_contents($path))) {
-            $offenders[] = substr($path, strlen(str_replace('\\', '/', $root)) + 1);
+            $source = (string) file_get_contents($path);
+
+            foreach (SCOPE_BYPASS as $name => $pattern) {
+                if (preg_match($pattern, $source)) {
+                    $offenders[] = substr($path, strlen(str_replace('\\', '/', $root)) + 1).' ('.$name.')';
+                }
+            }
         }
     }
 
-    expect($offenders)->toBe([]);
+    return $offenders;
+}
+
+it('bypasses the organization scope only inside the Tenancy module', function () {
+    expect(scopeBypassOffenders(dirname(__DIR__, 2)))->toBe([]);
 });
