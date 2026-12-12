@@ -86,8 +86,8 @@ işlevleri; davet; parola sıfırlama; e-posta doğrulama; Google/Microsoft giri
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra değişmedi) |
+| Fix rounds | 3 (fix-1 review r1, fix-2 review r2, fix-3 VERIFY r1) |
+| Review findings: real / noise / deferred | 8 / 6 / 6 (review ve VERIFY turları toplamı; deferred → B-7…B-12) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 (henüz üretimde değil) |
