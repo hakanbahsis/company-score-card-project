@@ -1,6 +1,6 @@
 # Spec 0002 — Taslak teklif oluşturma ve Teklif Hattı listesi, Money temeli, B-12
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
@@ -97,26 +97,26 @@ yeni revizyonlar, sonuçlandırma, iş açma, Karne kartlarına veri bağlamak.
   2026-12-12, Money ve B-12'nin tek başına kullanıcı değeri yok; oluşturma ve liste birbirini test eder.
 
 ## Acceptance criteria
-- [ ] AC-1 — Sahip, var olan bir müşteriye başlık, `1.100.000,50` tutar, kapsam notu ve bugünün tarihiyle teklif açar: teklif TASLAK, numarası `TKF-<yıl>-001`, tek sürümü R0 ve R0 tutarı 110.000.050 kuruştur; kullanıcı Teklif Hattı'na döner, başarı mesajı numarayı içerir ve teklif listenin başındadır. Satış rolü de aynı şekilde teklif açabilir.
-- [ ] AC-2 — Müşteri: `Boreas Yapı` varken ` boreas YAPI ` yazılırsa teklif var olan müşteriye bağlanır ve yeni müşteri oluşmaz; yeni bir unvan yeni müşteri açar ve formda "yeni müşteri oluşturulacak" ipucu görünür; 160 karakterlik unvan kabul edilir, 161 reddedilir; teklif oluşturulamazsa yeni müşteri de oluşmaz.
-- [ ] AC-3 — Numaralandırma: aynı kurumda ikinci teklif `-002` alır; geçen yılın tarihli teklif o yılın dizisinden numara alır; ikinci kurumun ilk teklifi kendi `-001`'idir; aynı anda açılan iki teklif farklı ve ardışık numara alır; 999. tekliften sonraki `-1000` olur.
-- [ ] AC-4 — Doğrulama: boş zorunlu alanlar, 121 karakterlik başlık, 2.001 karakterlik kapsam notu, yarının tarihi ve 1999-12-31 her biri ilgili alanda Türkçe hata verir ve hiçbir teklif, sürüm ya da müşteri oluşmaz; girilen değerler korunur. 120 karakter başlık, 2.000 karakter not, bugünün tarihi ve 2000-01-01 kabul edilir.
-- [ ] AC-5 — Tutar: `1.100.000` → 110.000.000 kuruş, `1.100.000,50` → 110.000.050, `0,01` → 1, `10.000.000.000` → 1.000.000.000.000 kabul edilir; `0`, `-5`, `1.100.000,505`, `10.000.000.000,01`, `abc`, boş değer, `1.10.000` ve `1100000.50` reddedilir; `1100000`, ` ₺1.100.000 ` → 110.000.000 kabul edilir. Hiçbir katmanda float kullanılmaz (R-10).
-- [ ] AC-6 — Liste: sütunlar numara, müşteri, başlık, durum ("Taslak"), tutar, tarih; sıralama teklif tarihi yeniden eskiye, aynı tarihte numara büyükten küçüğe; 26. teklif ikinci sayfadadır; tutarlar `₺1.100.000` ve `₺1.100.000,50` biçimindedir; "Tüm tutarlar KDV hariç" notu görünür.
-- [ ] AC-7 — Boş durum: teklifi olmayan kurumda Teklif Hattı boş durum mesajını gösterir; Sahip ve Satış "Yeni teklif" düğmesini görür.
-- [ ] AC-8 — Yetki: Finans ve Görüntüleyici Teklif Hattı'nı görür, "Yeni teklif" düğmesini görmez; oluşturma sayfasına doğrudan gidiş ve oluşturma işleminin doğrudan çağrılması Türkçe yetki sayfasıyla (403) reddedilir ve kayıt oluşmaz. Girişsiz Teklif Hattı ve form giriş sayfasına yönlendirir.
-- [ ] AC-9 — Kiracı izolasyonu: iki kurum varken A'nın kullanıcısı listede ve müşteri önerilerinde yalnız A'nın kayıtlarını görür; B'nin müşterisinin unvanı A'da yazılırsa A'da yeni müşteri açılır (B'ninkine bağlanmaz); B'ye ait bir müşteri ya da teklif kimliği doğrudan gönderilirse işlem reddedilir ve B'nin verisi değişmez.
-- [ ] AC-10 — Menüde "Karne" ve "Teklif Hattı" bulunur, ikisi de çalışır (0001 AC-7'nin menü maddesi bu spec ile değişir).
-- [ ] AC-11 — Mimari kurallar check'te zorlanır: Money çerçeve bağımlılığı (`Illuminate\*`, Eloquent, `DB`) kullanmaz; kapsam atlatma taraması R-11'deki yolları (kapsamsız model sorgusu, bağlantıya erişim, metin adıyla bağlantı çözümü; rota ve görünüm dosyaları) yakalar — her yol bir kasıtlı kırmayla kırmızıya döner.
-- [ ] AC-12 — Erişilebilirlik: form yalnız klavyeyle doldurulup gönderilir (müşteri önerisi seçimi dahil), her alan etiketlidir, hata mesajı alana bağlıdır, gönderim sırasında düğme devre dışıdır.
-- [ ] AC-13 — `./scripts/check --fast` ve `./scripts/check` yerelde yeşil, CI'da full profil yeşildir.
+- [x] AC-1 — Sahip, var olan bir müşteriye başlık, `1.100.000,50` tutar, kapsam notu ve bugünün tarihiyle teklif açar: teklif TASLAK, numarası `TKF-<yıl>-001`, tek sürümü R0 ve R0 tutarı 110.000.050 kuruştur; kullanıcı Teklif Hattı'na döner, başarı mesajı numarayı içerir ve teklif listenin başındadır. Satış rolü de aynı şekilde teklif açabilir.
+- [x] AC-2 — Müşteri: `Boreas Yapı` varken ` boreas YAPI ` yazılırsa teklif var olan müşteriye bağlanır ve yeni müşteri oluşmaz; yeni bir unvan yeni müşteri açar ve formda "yeni müşteri oluşturulacak" ipucu görünür; 160 karakterlik unvan kabul edilir, 161 reddedilir; teklif oluşturulamazsa yeni müşteri de oluşmaz.
+- [x] AC-3 — Numaralandırma: aynı kurumda ikinci teklif `-002` alır; geçen yılın tarihli teklif o yılın dizisinden numara alır; ikinci kurumun ilk teklifi kendi `-001`'idir; aynı anda açılan iki teklif farklı ve ardışık numara alır; 999. tekliften sonraki `-1000` olur.
+- [x] AC-4 — Doğrulama: boş zorunlu alanlar, 121 karakterlik başlık, 2.001 karakterlik kapsam notu, yarının tarihi ve 1999-12-31 her biri ilgili alanda Türkçe hata verir ve hiçbir teklif, sürüm ya da müşteri oluşmaz; girilen değerler korunur. 120 karakter başlık, 2.000 karakter not, bugünün tarihi ve 2000-01-01 kabul edilir.
+- [x] AC-5 — Tutar: `1.100.000` → 110.000.000 kuruş, `1.100.000,50` → 110.000.050, `0,01` → 1, `10.000.000.000` → 1.000.000.000.000 kabul edilir; `0`, `-5`, `1.100.000,505`, `10.000.000.000,01`, `abc`, boş değer, `1.10.000` ve `1100000.50` reddedilir; `1100000`, ` ₺1.100.000 ` → 110.000.000 kabul edilir. Hiçbir katmanda float kullanılmaz (R-10).
+- [x] AC-6 — Liste: sütunlar numara, müşteri, başlık, durum ("Taslak"), tutar, tarih; sıralama teklif tarihi yeniden eskiye, aynı tarihte numara büyükten küçüğe; 26. teklif ikinci sayfadadır; tutarlar `₺1.100.000` ve `₺1.100.000,50` biçimindedir; "Tüm tutarlar KDV hariç" notu görünür.
+- [x] AC-7 — Boş durum: teklifi olmayan kurumda Teklif Hattı boş durum mesajını gösterir; Sahip ve Satış "Yeni teklif" düğmesini görür.
+- [x] AC-8 — Yetki: Finans ve Görüntüleyici Teklif Hattı'nı görür, "Yeni teklif" düğmesini görmez; oluşturma sayfasına doğrudan gidiş ve oluşturma işleminin doğrudan çağrılması Türkçe yetki sayfasıyla (403) reddedilir ve kayıt oluşmaz. Girişsiz Teklif Hattı ve form giriş sayfasına yönlendirir.
+- [x] AC-9 — Kiracı izolasyonu: iki kurum varken A'nın kullanıcısı listede ve müşteri önerilerinde yalnız A'nın kayıtlarını görür; B'nin müşterisinin unvanı A'da yazılırsa A'da yeni müşteri açılır (B'ninkine bağlanmaz); B'ye ait bir müşteri ya da teklif kimliği doğrudan gönderilirse işlem reddedilir ve B'nin verisi değişmez.
+- [x] AC-10 — Menüde "Karne" ve "Teklif Hattı" bulunur, ikisi de çalışır (0001 AC-7'nin menü maddesi bu spec ile değişir).
+- [x] AC-11 — Mimari kurallar check'te zorlanır: Money çerçeve bağımlılığı (`Illuminate\*`, Eloquent, `DB`) kullanmaz; kapsam atlatma taraması R-11'deki yolları (kapsamsız model sorgusu, bağlantıya erişim, metin adıyla bağlantı çözümü; rota ve görünüm dosyaları) yakalar — her yol bir kasıtlı kırmayla kırmızıya döner.
+- [x] AC-12 — Erişilebilirlik: form yalnız klavyeyle doldurulup gönderilir (müşteri önerisi seçimi dahil), her alan etiketlidir, hata mesajı alana bağlıdır, gönderim sırasında düğme devre dışıdır.
+- [x] AC-13 — `./scripts/check --fast` ve `./scripts/check` yerelde yeşil, CI'da full profil yeşildir.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
