@@ -82,50 +82,50 @@ spec'in detay sayfasını ve geçmişini kullanır. Kazanıldı ve İş açma (B
   teklifler Taslak).
 
 ## Acceptance criteria
-- [ ] AC-1 — Detay: Teklif Hattı'ndaki satır detaya gider; detay numara, müşteri, başlık, durum ("Taslak"),
+- [x] AC-1 — Detay: Teklif Hattı'ndaki satır detaya gider; detay numara, müşteri, başlık, durum ("Taslak"),
   geçerli tutar (`₺1.100.000,50` biçimi), KDV notu, sürümleri (no, tutar, tarih `GG.AA.YYYY`, not; en
   yenisi üstte, "geçerli" işaretli) ve geçmişi gösterir. Bu spec'ten önce açılmış teklifte geçmiş boş
   durum mesajını gösterir.
-- [ ] AC-2 — Yeni sürüm: R0 tutarı ₺1.100.000 olan Taslak teklife Sahip ₺1.050.000,50 ile sürüm ekler →
+- [x] AC-2 — Yeni sürüm: R0 tutarı ₺1.100.000 olan Taslak teklife Sahip ₺1.050.000,50 ile sürüm ekler →
   R1; geçerli tutar ₺1.050.000,50 detayda ve Teklif Hattı'nda; R0 aynen durur; başarı mesajı görünür.
   İkinci sürüm R2 olur. Form önceki sürümün tutarı ve notuyla, tarih bugünle dolu açılır. Satış rolü de
   sürüm ekleyebilir.
-- [ ] AC-3 — Sürüm doğrulaması: boş tutar ("Tutar alanı zorunludur."), 0002 AC-5'in geçersiz tutar
+- [x] AC-3 — Sürüm doğrulaması: boş tutar ("Tutar alanı zorunludur."), 0002 AC-5'in geçersiz tutar
   örnekleri, 2.001 karakterlik not, yarının tarihi ve bir önceki sürümden bir gün önceki tarih reddedilir;
   ₺0,01 ile ₺10.000.000.000, 2.000 karakter not, bugün ve bir önceki sürümün tarihi kabul edilir. Tutarı
   ve notu öncekiyle aynı sürüm (tarihi farklı olsa da) "Bu sürüm bir öncekiyle aynı…" mesajıyla reddedilir.
   Her retteki hata alan altında Türkçedir, değerler korunur, hiçbir sürüm ya da geçmiş kaydı oluşmaz.
-- [ ] AC-4 — Geçmiş: AC-2'deki her sürüm bir kayıt yazar (sürüm no, tutar, ad ve rol, `GG.AA.YYYY SS:DD`
+- [x] AC-4 — Geçmiş: AC-2'deki her sürüm bir kayıt yazar (sürüm no, tutar, ad ve rol, `GG.AA.YYYY SS:DD`
   İstanbul saati); bu spec'ten sonra açılan teklifin R0'ı da kayıt yazar. Geçmiş en yeniden eskiye
   gösterilir. Reddedilen ya da yarıda kalan işlem ne sürüm ne kayıt yazar. Geçmiş kaydı ve sürüm
   değiştirilemez ve silinemez.
-- [ ] AC-5 — Yetki: Finans ve Görüntüleyici detayı görür, "Yeni sürüm" düğmesini görmez; formun açılması ve
+- [x] AC-5 — Yetki: Finans ve Görüntüleyici detayı görür, "Yeni sürüm" düğmesini görmez; formun açılması ve
   sürüm eklemenin doğrudan çağrılması Türkçe yetki sayfasıyla (403) reddedilir, kayıt oluşmaz. Girişsiz
   detay ve form giriş sayfasına yönlendirir.
-- [ ] AC-6 — Kiracı izolasyonu: A kurumunun kullanıcısı B'nin teklifinin detay ve form adresini açınca
+- [x] AC-6 — Kiracı izolasyonu: A kurumunun kullanıcısı B'nin teklifinin detay ve form adresini açınca
   "bulunamadı" (404) görür; B'nin teklifine sürüm ekleme denemesi reddedilir; B'nin teklifi, sürümleri ve
   geçmişi değişmez; A'nın detay ve geçmişinde B'nin hiçbir kaydı görünmez.
-- [ ] AC-7 — Eşzamanlılık: iki kullanıcı aynı teklifin sürüm formunu açar; biri kaydeder (R1), diğeri sonra
+- [x] AC-7 — Eşzamanlılık: iki kullanıcı aynı teklifin sürüm formunu açar; biri kaydeder (R1), diğeri sonra
   kaydetmeyi dener → reddedilir, "Teklif bu arada güncellendi, sayfayı yenileyin" görünür, tek R1 ve tek
   geçmiş kaydı vardır. Aynı anda gelen iki sürüm ekleme aynı numarayı almaz; aynı kişinin çift gönderimi
   tek sürüm oluşturur.
-- [ ] AC-8 — Erişilebilirlik: satırdan detaya, detaydan forma geçiş ve formun doldurulup gönderilmesi
+- [x] AC-8 — Erişilebilirlik: satırdan detaya, detaydan forma geçiş ve formun doldurulup gönderilmesi
   yalnız klavyeyle yapılır; her alan etiketli, hata mesajı alana bağlı, gönderim sırasında düğme devre
   dışı.
-- [ ] AC-9 — `./scripts/check --fast` ve `./scripts/check` yerelde yeşil, CI'da full profil yeşildir.
+- [x] AC-9 — `./scripts/check --fast` ve `./scripts/check` yerelde yeşil, CI'da full profil yeşildir.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra değişmedi; AC-3'ün "Tutar alanı zorunludur." metni A-2 ile kodda karşılandı) |
+| Fix rounds | 2 (fix-1 review r1, fix-2 VERIFY r1 — M-1 Türkçe 404) |
+| Review findings: real / noise / deferred | 5 / 2 / 3 (review r1–r3 ve VERIFY r1–r2 toplamı; deferred → B-20, B-21, B-22; VERIFY I-2 B-20'ye bağlandı) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 (henüz üretimde değil) |
