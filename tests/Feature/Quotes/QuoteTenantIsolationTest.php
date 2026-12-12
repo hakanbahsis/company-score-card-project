@@ -72,7 +72,12 @@ it('lists and suggests only the own organization records on screen', function ()
     Livewire::actingAs($ownerA)->test(CreateQuote::class)
         ->set('customerName', 'bor')
         ->assertSee('Bora Tekstil')
-        ->assertDontSee('Boreas Yapı');
+        ->assertDontSee('Boreas Yapı')
+        // B's customer name is a new customer for A: the hint does not reveal that B has it (VERIFY L-3).
+        ->set('customerName', 'Boreas Yapı')
+        ->assertSeeHtml('data-testid="new-customer-hint"')
+        ->set('customerName', 'bora tekstil')
+        ->assertDontSeeHtml('data-testid="new-customer-hint"');
 });
 
 it('refuses an attempt to send a customer or quote id to the form; B stays as it was (plan R5)', function (string $property) {
