@@ -121,8 +121,8 @@ yeni revizyonlar, sonuçlandırma, iş açma, Karne kartlarına veri bağlamak.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra değişmedi; M-2 katlama kuralı R-2'nin amacına göre triage'da netleştirildi) |
+| Fix rounds | 4 (fix-1 review r1, fix-2 review r2 (yalnız belge), fix-3 VERIFY r1, fix-4 VERIFY r2 — R-06, insan kararı) |
+| Review findings: real / noise / deferred | 15 / 5 / 8 (review r1–r4 ve VERIFY r1–r3 toplamı; noise'a VERIFY'da çürütülen L-5 investigate dahil; deferred → B-13…B-19 ve B-18 notu) |
+| Regressions introduced | 1 (fix-3 → addan hemen sonra Enter'da başarı mesajı kayboldu; VERIFY r2 yakaladı, fix-4) |
+| Bugs escaped to production | 0 (henüz üretimde değil) |
