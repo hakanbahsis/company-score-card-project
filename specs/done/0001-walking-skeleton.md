@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: kurum kaydı, Sahip girişi, boş Karne
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -64,24 +64,24 @@ işlevleri; davet; parola sıfırlama; e-posta doğrulama; Google/Microsoft giri
 - Ortam: full profil yerelde çalışan bir MySQL 8.4 ister; profil kararı PLAN kapısında (R-13).
 
 ## Acceptance criteria
-- [ ] AC-1 — Geçerli bilgilerle kayıt: yeni bir kurum (TRY, Ocak) ve bu kuruma ait Sahip rolünde kullanıcı oluşur; kullanıcı giriş yapmış olarak Karne'yi görür.
-- [ ] AC-2 — Kayıt doğrulaması: boş zorunlu alan, geçersiz e-posta, 11 karakterlik parola, tekrarı uyuşmayan parola her biri ilgili alanda Türkçe hata verir ve hiçbir kurum/kullanıcı oluşmaz; 12 karakterlik parola kabul edilir.
-- [ ] AC-3 — Kayıtlı bir e-postayla (harf büyüklüğü farklı olsa da) kayıt reddedilir, alan hatası gösterilir, yeni kayıt oluşmaz.
-- [ ] AC-4 — Doğru e-posta+parola ile giriş Karne'ye götürür; yanlış parola ve kayıtsız e-posta aynı genel hata mesajını verir.
-- [ ] AC-5 — Aynı e-posta+IP için 5 başarısız denemeye izin verilir; 6. deneme (doğru parolayla bile) bekleme süresini belirten mesajla reddedilir; 60 saniye sonra doğru parolayla giriş yeniden mümkündür.
-- [ ] AC-6 — Çıkış sonrası ve hiç giriş yapılmadan Karne'ye erişim giriş sayfasına yönlendirir; giriş yapmış kullanıcı kayıt ya da giriş sayfasını açınca Karne'ye yönlendirilir.
-- [ ] AC-7 — Karne kurum adını, kullanıcı adını, "Sahip" rolünü, dört kartın "Henüz veri yok" halini ve "Tüm tutarlar KDV hariç" notunu gösterir; menüde yalnız "Karne" bulunur.
-- [ ] AC-8 — İki kurum varken A kurumunun kullanıcısı Karne'de yalnız A'nın adını görür; A'nın oturumunda kullanıcı sorgusu (bu spec'te kuruma ait tek model) B'nin kullanıcılarını döndürmez; kurum bağlamı olmadan kuruma ait kayıt okumak hata verir.
-- [ ] AC-9 — Mimari kurallar check'te zorlanır: kiracıya ait her model kurum kapsamını kullanır; kapsamı atlatan ham sorgu ve kapsam kaldırma Tenancy modülü ve migration'lar dışında yoktur (`docs/architecture.md` Forbidden dependencies 2, 3).
-- [ ] AC-10 — Formlar klavyeyle doldurulup gönderilebilir, her alan etiketlidir, hata mesajı alana bağlıdır; gönderim sırasında düğme devre dışıdır.
-- [ ] AC-11 — `./scripts/check --fast` ve `./scripts/check` yerelde gerçek adımlarla yeşildir (test sayısı > 0) ve CI'da full profil yeşildir.
+- [x] AC-1 — Geçerli bilgilerle kayıt: yeni bir kurum (TRY, Ocak) ve bu kuruma ait Sahip rolünde kullanıcı oluşur; kullanıcı giriş yapmış olarak Karne'yi görür.
+- [x] AC-2 — Kayıt doğrulaması: boş zorunlu alan, geçersiz e-posta, 11 karakterlik parola, tekrarı uyuşmayan parola her biri ilgili alanda Türkçe hata verir ve hiçbir kurum/kullanıcı oluşmaz; 12 karakterlik parola kabul edilir.
+- [x] AC-3 — Kayıtlı bir e-postayla (harf büyüklüğü farklı olsa da) kayıt reddedilir, alan hatası gösterilir, yeni kayıt oluşmaz.
+- [x] AC-4 — Doğru e-posta+parola ile giriş Karne'ye götürür; yanlış parola ve kayıtsız e-posta aynı genel hata mesajını verir.
+- [x] AC-5 — Aynı e-posta+IP için 5 başarısız denemeye izin verilir; 6. deneme (doğru parolayla bile) bekleme süresini belirten mesajla reddedilir; 60 saniye sonra doğru parolayla giriş yeniden mümkündür.
+- [x] AC-6 — Çıkış sonrası ve hiç giriş yapılmadan Karne'ye erişim giriş sayfasına yönlendirir; giriş yapmış kullanıcı kayıt ya da giriş sayfasını açınca Karne'ye yönlendirilir.
+- [x] AC-7 — Karne kurum adını, kullanıcı adını, "Sahip" rolünü, dört kartın "Henüz veri yok" halini ve "Tüm tutarlar KDV hariç" notunu gösterir; menüde yalnız "Karne" bulunur.
+- [x] AC-8 — İki kurum varken A kurumunun kullanıcısı Karne'de yalnız A'nın adını görür; A'nın oturumunda kullanıcı sorgusu (bu spec'te kuruma ait tek model) B'nin kullanıcılarını döndürmez; kurum bağlamı olmadan kuruma ait kayıt okumak hata verir.
+- [x] AC-9 — Mimari kurallar check'te zorlanır: kiracıya ait her model kurum kapsamını kullanır; kapsamı atlatan ham sorgu ve kapsam kaldırma Tenancy modülü ve migration'lar dışında yoktur (`docs/architecture.md` Forbidden dependencies 2, 3).
+- [x] AC-10 — Formlar klavyeyle doldurulup gönderilebilir, her alan etiketlidir, hata mesajı alana bağlıdır; gönderim sırasında düğme devre dışıdır.
+- [x] AC-11 — `./scripts/check --fast` ve `./scripts/check` yerelde gerçek adımlarla yeşildir (test sayısı > 0) ve CI'da full profil yeşildir.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
