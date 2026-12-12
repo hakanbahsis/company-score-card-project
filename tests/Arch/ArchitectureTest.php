@@ -1,0 +1,38 @@
+<?php
+
+use App\Modules\Tenancy\Concerns\BelongsToOrganization;
+use App\Modules\Tenancy\Models\Organization;
+use Illuminate\Database\Eloquent\Model;
+
+/*
+| docs/architecture.md, Forbidden dependencies 2 and 3 (AC-9).
+*/
+
+/** Models that are not organization-owned: the tenant itself. Adding one is a spec decision. */
+const TENANTLESS_MODELS = [Organization::class];
+
+arch('raw DB facade is used only in the Tenancy module')
+    ->expect('Illuminate\Support\Facades\DB')
+    ->not->toBeUsedIn('App')
+    ->ignoring('App\Modules\Tenancy');
+
+it('makes every model under app/Modules organization-owned', function () {
+    $root = dirname(__DIR__, 2);
+    $models = [];
+
+    foreach (glob($root.'/app/Modules/*/Models/*.php') ?: [] as $file) {
+        $relative = substr($file, strlen($root.'/app/'), -4);
+        $class = 'App\\'.str_replace('/', '\\', $relative);
+
+        if (is_subclass_of($class, Model::class)) {
+            $models[] = $class;
+        }
+    }
+
+    expect($models)->not->toBeEmpty();
+
+    foreach (array_diff($models, TENANTLESS_MODELS) as $class) {
+        expect(in_array(BelongsToOrganization::class, class_uses_recursive($class), true))
+            ->toBeTrue("$class must use BelongsToOrganization");
+    }
+});
