@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Modules\Money;
 
 use App\Modules\Money\Exceptions\InvalidAmount;
@@ -42,15 +44,15 @@ final class Money
             throw InvalidAmount::format();
         }
 
-        $lira = ltrim(str_replace('.', '', $parts['lira']), '0');
-        $kurus = str_pad($parts['kurus'] ?? '', 2, '0');
+        // One string of digits in kuruş: the lira digits, then exactly two kuruş digits.
+        $digits = ltrim(str_replace('.', '', $parts['lira']).str_pad($parts['kurus'] ?? '', 2, '0'), '0');
 
-        // Longer than the maximum's digits cannot fit; checked on the string, before any arithmetic.
-        if (strlen($lira) > strlen((string) intdiv(self::MAX_KURUS, 100))) {
+        // Longer than the maximum cannot fit; checked on the string, before any arithmetic.
+        if (strlen($digits) > strlen((string) self::MAX_KURUS)) {
             throw InvalidAmount::tooLarge();
         }
 
-        $total = (int) ($lira === '' ? '0' : $lira) * 100 + (int) $kurus;
+        $total = (int) $digits;
 
         if ($total === 0) {
             throw InvalidAmount::notPositive();

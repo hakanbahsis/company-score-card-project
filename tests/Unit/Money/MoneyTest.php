@@ -19,13 +19,15 @@ it('parses a Turkish lira amount to whole kuruş', function (string $typed, int 
     'lira sign then a space' => ['₺ 999', 99_900],
     'small grouped' => ['1.000', 100_000],
     'leading zeros' => ['007', 700],
+    'many leading zeros, still small' => ['0000000000000001', 100],
 ]);
 
 it('rejects an amount that is not a valid Turkish lira amount', function (string $typed, string $reason) {
     try {
         Money::parse($typed);
     } catch (InvalidAmount $e) {
-        expect($e->reason)->toBe($reason);
+        expect($e->reason)->toBe($reason)
+            ->and($e->getMessage())->toBe('Invalid amount: '.$reason);
 
         return;
     }
@@ -61,6 +63,7 @@ it('formats the full amount, with kuruş only when there are any', function (int
     [100_000, '₺1.000'],
     [1_000_000_000_000, '₺10.000.000.000'],
     [-150, '-₺1,50'],
+    [-1, '-₺0,01'],
 ]);
 
 it('round-trips what it formats', function (string $typed) {
