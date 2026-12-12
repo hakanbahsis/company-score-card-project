@@ -1,6 +1,7 @@
 # Testing
 
-> **Template — filled during bootstrap.**
+> Bootstrap'ta dolduruldu (2026-12-12). Aşağıdaki "Frameworks & layout" ve "What must be tested"
+> projeye özeldir; geri kalanı ANEW'in ortak kurallarıdır.
 
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
@@ -8,11 +9,34 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+- **Pest** (Laravel eklentisiyle); Livewire component testleri `Livewire::test()`.
+
+| Katman | Ne kanıtlar | Yer | Veritabanı | Profil |
+|---|---|---|---|---|
+| Unit | Money ve saf kurallar: sınırlar, kuruş bölme, roll-up, `Period` | `tests/Unit/<Module>/` | yok | fast |
+| Arch | `docs/architecture.md` "Forbidden dependencies" 1–7 | `tests/Arch/` | yok | fast |
+| Feature | Action'lar, Policy'ler, Livewire ekran durumları (boş, hata, başarı, yetkisiz), zincir transaction'ı, kiracı izolasyonu | `tests/Feature/<Module>/` | gerçek MySQL, ayrı `scorecard_test`, `RefreshDatabase` | full |
+| e2e | **Yok.** Ekran durumları component testleriyle kanıtlanır. | | | |
+
+- Fast/full ayrımı seçiciyle: `--testsuite=Unit,Arch` ve `--testsuite=Feature` (rule 4). Feature testleri
+  SQLite'ta değil MySQL'de koşar: `BIGINT`, `DATE`, kilit ve kısıt davranışı canlıyla aynı olsun.
+- **Determinism:** saat `travelTo()` ile sabit; saat dilimi `Europe/Istanbul`, locale `tr`; Faker seed sabit;
+  dış istekler `Http::fake()`, e-posta `Mail::fake()`; kuyruk `sync`. e2e olmadığından animasyon yok.
+- **Ekran görüntüsü** (Evidence for UI criteria): VERIFY'da Playwright (Node) ile, repo dışında geçici
+  klasörde, başsız; karne ekranı masaüstü **ve** telefon genişliğinde.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+- Her iş kuralı (BR-1…BR-20) en az bir testle; her yasak bağımlılık bir `arch()` testiyle.
+- **Kiracı izolasyonu:** her modülün Feature testlerinde iki kurumlu fixture — A kurumunun kullanıcısı B'nin
+  kaydını okuma/listeleme/değiştirme denemesinde 404 alır (Livewire dahil). Arch testi: her kiracı modeli
+  `BelongsToOrganization` kullanır.
+- **Yetki matrisi:** 4 rol × her Action, izin/ret tablosu veriyle (dataset) test edilir; izin listesidir.
+- **Para hesabı:** Money sınır değerleri tek tek — kalan kuruş, 1 kuruşun 3 taksite bölünmesi, kısmi
+  tahsilat, yıl ve mali yıl geçişi, 12 aylık projeksiyon ufku. Full profilde Pest mutation testing
+  (`--mutate`) Money modülünü kapsar.
+- **Zamana bağlı kurallar:** GECİKTİ ve çeyrek sınırları sabit saatle.
+- **Import:** `.xlsx` fixture'ları — geçerli, eksik sütunlu, başka kurum verisi içeren. **Digest:** `Mail::fake()`.
+- e2e yolculuğu ve bütçesi: yok (Test layers 2).
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration
