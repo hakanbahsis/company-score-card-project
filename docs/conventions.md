@@ -58,6 +58,7 @@
 - Socialite ile hesap ele geçirme — sadece doğrulanmış ve davetli/mevcut e-posta bağlanır, otomatik kayıt yok — from bootstrap 2026-12-12
 - Büyük Excel belleği tüketir — chunk okuma, kuyrukta işleme, geçersiz satır raporu, tamamı-ya-hiç transaction — from bootstrap 2026-12-12
 - Çeyrek takvime değil mali yıla göre — hep `Period` + kurum ayarı — from bootstrap 2026-12-12
+- Route-model binding kiracı bağlamından önce çalışır — `ResolveTenant` priority listesinde `SubstituteBindings`'ten önce olmalı (B-8) — from spec 0001, review round 1 (L-3)
 
 ## Enforced by tooling
 <!-- Walking skeleton bunları scripts/check.conf'a bağlar; o zamana kadar plan. -->

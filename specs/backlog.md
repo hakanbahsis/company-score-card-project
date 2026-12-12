@@ -27,3 +27,11 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: satış kararı; v1'de faturalama kodu yok — Deferred by: human, 2026-12-12, ürün davranışını etkilemiyor
 - **B-6** — KDV dahil/hariç gösterim parametresi (PDF §9) — Source: bootstrap 2026-12-12 — Severity: Info
   — Recommendation: pilot talebiyle spec; v1 her zaman KDV hariç (BR-16) — Deferred by: human, 2026-12-12, tek gösterim karışıklığı önler
+- **B-7** — Kayıt formunda rate limit yok: e-posta varlığı sınırsız denenebilir, sınırsız kurum oluşturulabilir — Source: spec 0001, review round 1 (routes/web.php:12, app/Modules/Access/Livewire/Register.php) — Severity: Low
+  — Recommendation: kayıt için IP başına throttle (örn. 10/saat); AC-3 mesajı değişmez — Deferred by: hakanbahsis, 2026-12-12, bu spec'in kriterleri istemiyor
+- **B-8** — `ResolveTenant` route-model binding'den (`SubstituteBindings`) sonra çalışıyor; kiracı modelini route'tan bağlayan ilk spec 500 (MissingTenantContext) alır — Source: spec 0001, review round 1 (bootstrap/app.php:15) — Severity: Low
+  — Recommendation: `prependToPriorityList(SubstituteBindings::class, ResolveTenant::class)`; ilk bağlı route'u getiren spec'in planına — Deferred by: hakanbahsis, 2026-12-12, bu spec'te bağlı route yok
+- **B-9** — `SESSION_SECURE_COOKIE` yapılandırılmamış (docs/security.md: secure + httpOnly) — Source: spec 0001, review round 1 (config/session.php:172) — Severity: Low
+  — Recommendation: `.env.example`'a yorumlu satır; canlıya çıkış spec'inin DoD'sinde `true` — Deferred by: hakanbahsis, 2026-12-12, dağıtım kapsam dışı
+- **B-10** — Proxy arkasında giriş sınırlaması aynı IP'yi görür (hedefli hesap kilitleme); TrustProxies yok — Source: spec 0001, review round 1 (app/Modules/Access/Actions/LogIn.php:24) — Severity: Info
+  — Recommendation: dağıtım spec'inde `trustProxies(at: …)` — Deferred by: hakanbahsis, 2026-12-12, dağıtım topolojisine bağlı
