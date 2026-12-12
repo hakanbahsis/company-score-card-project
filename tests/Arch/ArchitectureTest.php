@@ -11,8 +11,14 @@ use Illuminate\Database\Eloquent\Model;
 /** Models that are not organization-owned: the tenant itself. Adding one is a spec decision. */
 const TENANTLESS_MODELS = [Organization::class];
 
-arch('raw DB facade is used only in the Tenancy module')
-    ->expect('Illuminate\Support\Facades\DB')
+arch('raw database access is used only in the Tenancy module')
+    ->expect([
+        'Illuminate\Support\Facades\DB',
+        'Illuminate\Database\DatabaseManager',
+        'Illuminate\Database\ConnectionInterface',
+        'Illuminate\Database\Connection',
+        'Illuminate\Database\Query\Builder',
+    ])
     ->not->toBeUsedIn('App')
     ->ignoring('App\Modules\Tenancy');
 
